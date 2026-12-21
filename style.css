@@ -59,6 +59,22 @@ input {
     }
 }
 
+dialog {
+    border: none;
+    border-radius: 12px;
+    padding: 24px 28px;
+    box-shadow: 0 10px 30px #0003;
+    color: var(--text);
+
+    &::backdrop {
+        background: #0006;
+    }
+
+    & h3 {
+        margin-top: 0;
+    }
+}
+
 .tabs {
     display: flex;
     position: relative;
@@ -94,6 +110,22 @@ input {
         height: 3px;
         background: var(--accent);
         transition: left 0.25s ease, width 0.25s ease;
+    }
+}
+
+#loginDialog {
+    &[open] {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 280px;
+    }
+
+    & label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.9em;
     }
 }
 
