@@ -20,21 +20,31 @@
 
     <br><br>
 
-    <nav class="tabs">
-        <button id="gridTab" class="active">Grid</button>
-        <button id="tableTab">Table</button>
-        <span class="tabIndicator"></span>
-    </nav>
-    <div id="gridView">
-        <label>Session <select id="gridViewSession"></select></label>
-        <label>Day <select id="tabDay"></select></label><br><br>
+    <p id="loadingMessage">Loading...</p>
 
-        <div id="grid"></div>
-    </div>
-    <div id="tableView" hidden>
-        <button id="openSort">Sort</button><br><br>
-        <div id="programTable"></div>
-    </div>
+    <main id="appContent" hidden>
+        <nav class="tabs">
+            <button id="gridTab" class="active">Grid</button>
+            <button id="tableTab">Table</button>
+            <span class="tabIndicator"></span>
+        </nav>
+
+
+
+        <div id="gridView">
+            <label>Session <select id="gridViewSession"></select></label>
+            <label>Day <select id="tabDay"></select></label><br><br>
+
+            <div id="grid"></div>
+        </div>
+        <div id="tableView" hidden>
+            <button id="openSort">Sort</button><br><br>
+            <div id="programTable"></div>
+        </div>
+    </main>
+
+    <!-- DIALOGS -->
+
     <dialog id="addProgramDialog">
         <h3 id="addProgramDialogTitle">Add Program</h3>
         <label>Program <input id="addProgram" list="programList"></label>
@@ -51,6 +61,7 @@
             <button id="cancelAdd">Cancel</button>
         </div>
     </dialog>
+    
     <dialog id="sortDialog">
         <h3 id="sortDialogTitle">Sort</h3>
         <div id="sortRows"></div>
@@ -58,6 +69,7 @@
         <button id="applySort">Apply</button>
         <button id="cancelSort">Cancel</button>
     </dialog>
+    
     <div id="blockMenu">
         <button id="menuAdd">Add a program</button>
         <hr>
@@ -70,13 +82,14 @@
         <button id="menuEdit">Edit</button>
         <button id="menuDelete">Delete</button>
     </div>
+    
     <div id="timeTip"></div>
 
     <dialog id="loginDialog">
         <h3>Log in</h3>
         <label>Email <input id="loginEmail" type="email" autocomplete="username"></label>
         <label>Password <input id="loginPassword" type="password" autocomplete="current-password"></label>
-        <button id="loginButton">Log in</button><button id="signupButton">Create account</button>
+        <button id="loginButton">Log in</button>
     </dialog>
 
 

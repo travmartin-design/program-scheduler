@@ -319,6 +319,8 @@ async function loadFromDatabase() {
     fillDropDown("programList", programParameters.map(row => row.name).sort());
 
     renderGrid();
+    document.getElementById("loadingMessage").hidden = true;
+    document.getElementById("appContent").hidden = false;
 }
 
 // 4. RENDERERS
@@ -709,15 +711,6 @@ document.getElementById("loginButton").addEventListener("click", async () => {
     loadFromDatabase();
 });
 
-document.getElementById("signupButton").addEventListener("click", async () => {
-    const email = document.getElementById("loginEmail").value;
-    const password = document.getElementById("loginPassword").value;
-    const { error } = await db.auth.signUp({ email: email, password: password });
-    if (error) { alert("Sign-up failed: " + error.message); return; }
-    alert("Account created. You'll see the schedule once I've aprroved your account.  --Trav");
-    document.getElementById("loginDialog").close();
-    loadFromDatabase();
-});
 
 document.getElementById("copyForExcel").addEventListener("click", async () => {
     console.log("copy clicked");
