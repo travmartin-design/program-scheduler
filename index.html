@@ -43,7 +43,7 @@
     <p id="loadingMessage">Loading...</p>
 
     <main id="appContent" hidden>
-        <nav class="tabs">
+        <nav id="viewTabs" class="tabs">
             <button id="gridTab" class="active">Grid</button>
             <button id="tableTab">Table</button>
             <span class="tabIndicator"></span>
@@ -54,8 +54,9 @@
         <div id="gridView">
             <div class="viewBar">
                 <label>Session <select id="gridViewSession"></select></label>
-                <label>Day <select id="tabDay"></select></label><br><br>
+                
             </div>
+            <nav id="dayTabs" class="tabs"></nav>
             <div id="grid"></div>
         </div>
 

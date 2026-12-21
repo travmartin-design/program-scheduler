@@ -44,6 +44,7 @@ let selectedIds = new Set();
 let sortLevels = []; // e.g. [{column: "room", ascending: true}]
 let copySource = null;
 let canEdit = false;
+let selectedDay = DAYS[0];
 
 // 3. HELPERS
 
@@ -296,16 +297,16 @@ async function loadFromDatabase() {
     document.getElementById("loginOpenButton").hidden = !!sessionData.session;
 
     const { data: dbRooms, error: errorRooms } = await db.from("rooms").select("*").order("sort_order");
-    if (errorRooms) { alert("Loading rooms failed: " + error.message); return; }
+    if (errorRooms) { alert("Loading rooms failed: " + errorRooms.message); return; }
 
     const { data: dbSessions, error: errorSessions } = await db.from("sessions").select("*").order("start_date");
-    if (errorSessions) { alert("Loading sessions failed: " + error.message); return; }
+    if (errorSessions) { alert("Loading sessions failed: " + errorSessions.message); return; }
 
     const { data: dbProgramParameters, error: errorProgramParameters } = await db.from("program_parameters").select("*, portfolios(name, code, colour)");
-    if (errorProgramParameters) { alert("Loading program parameters failed: " + error.message); return; }
+    if (errorProgramParameters) { alert("Loading program parameters failed: " + errorProgramParameters.message); return; }
 
     const { data: dbPrograms, error: errorPrograms } = await db.from("programs").select("*").order("id");
-    if (errorPrograms) { alert("Loading programs failed: " + error.message); return; }
+    if (errorPrograms) { alert("Loading programs failed: " + errorPrograms.message); return; }
 
     const dbProgramsConverted = dbPrograms.map(row => toAppProgram(row));
 
@@ -317,10 +318,19 @@ async function loadFromDatabase() {
     fillDropDownById("addRoom", rooms);
     fillDropDownById("addSession", sessions);
     fillDropDown("programList", programParameters.map(row => row.name).sort());
-
+    renderDayTabs();
     renderGrid();
     document.getElementById("loadingMessage").hidden = true;
     document.getElementById("appContent").hidden = false;
+    moveIndicator(document.getElementById("dayTabs"));
+    moveIndicator(document.getElementById("viewTabs"));
+}
+
+function moveIndicator(tabBar) {
+    const active = tabBar.querySelector("button.active");
+    const indicator = tabBar.querySelector(".tabIndicator");
+    indicator.style.left = active.offsetLeft + "px";
+    indicator.style.width = active.offsetWidth + "px";
 }
 
 // 4. RENDERERS
@@ -346,7 +356,7 @@ function renderGrid() {
     grid.appendChild(timeColumnEnd.col);
 
     for (const room of rooms) {
-        const roomPrograms = programs.filter(p => p.room_id === room.id && p.day === document.getElementById("tabDay").value && p.session_id === Number(document.getElementById("gridViewSession").value));
+        const roomPrograms = programs.filter(p => p.room_id === room.id && p.day === selectedDay && p.session_id === Number(document.getElementById("gridViewSession").value));
         const roomColumn = makeColumn(room.name);
 
         roomColumn.body.addEventListener("contextmenu", (e) => {
@@ -372,7 +382,7 @@ function renderGrid() {
             if (!canEdit) return;
             const time = timeAtClickPosition(e, roomColumn.body);
             const session = document.getElementById("gridViewSession").value;
-            openAddForm(room, time, document.getElementById("tabDay").value, session);
+            openAddForm(room, time, selectedDay, session);
         })
 
         roomColumn.body.addEventListener("pointermove", (e) => {
@@ -567,6 +577,30 @@ function renderSortRows() {
     }
 }
 
+function renderDayTabs() {
+    const dayTabs = document.getElementById("dayTabs");
+    dayTabs.innerHTML = "";
+
+    for (const day of DAYS) {
+        const button = document.createElement("button");
+        button.textContent = day;
+        button.classList.toggle("active", day === selectedDay);
+        button.addEventListener("click", () => {
+            selectedDay = day;
+            for (const b of dayTabs.querySelectorAll("button")) {
+                b.classList.toggle("active", b === button);
+            }
+            moveIndicator(dayTabs);
+            renderGrid();
+        });
+        dayTabs.appendChild(button);
+    }
+
+    const indicator = document.createElement("span");
+    indicator.className = "tabIndicator";
+    dayTabs.appendChild(indicator);
+}
+
 // 5. LISTENERS
 
 logoutButton.addEventListener("click", async () => {
@@ -621,17 +655,13 @@ document.getElementById("saveAdd").addEventListener("click", async () => {
     renderGrid();
 });
 
-document.getElementById("tabDay").addEventListener("change", () => {
-    renderGrid();
-});
-
 document.getElementById("gridViewSession").addEventListener("change", () => {
     renderGrid();
 });
 
 document.getElementById("menuAdd").addEventListener("click", () => {
     menu.style.display = "none";
-    openAddForm(menuRoom, menuTime, document.getElementById("tabDay").value, document.getElementById("gridViewSession").value);
+    openAddForm(menuRoom, menuTime, selectedDay, document.getElementById("gridViewSession").value);
 })
 
 document.getElementById("menuChangeoverAbove15").addEventListener("click", () => {
@@ -666,6 +696,7 @@ document.getElementById("menuDelete").addEventListener("click", () => {
 })
 
 document.addEventListener("click", () => {
+    fillDropDownById
     menu.style.display = "none";
 });
 
@@ -711,7 +742,6 @@ document.getElementById("loginButton").addEventListener("click", async () => {
     loadFromDatabase();
 });
 
-
 document.getElementById("copyForExcel").addEventListener("click", async () => {
     console.log("copy clicked");
     const sessionID = Number(document.getElementById("gridViewSession").value);
@@ -738,7 +768,7 @@ tableTab.addEventListener("click", () => showTab("table"));
 showTab("grid");
 
 fillDropDown("addDay", DAYS);
-fillDropDown("tabDay", DAYS);
+
 
 renderGrid();
 loadFromDatabase();
