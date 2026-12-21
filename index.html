@@ -12,7 +12,13 @@
 
 <header class="menuBar">
     <h1>Program Scheduler</h1>
-
+    
+    <nav id="viewTabs" class="tabs">
+        <button id="gridTab" class="active">Grid</button>
+        <button id="tableTab">Table</button>
+        <span class="tabIndicator"></span>
+    </nav>
+    
     <div class="actions">
         <button id="copyForExcel" class="secondary" title="Copy data table" aria-label="Copy data table">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -22,6 +28,7 @@
                 <path d="M8 13h14M8 17.5h14M13 13v9" />
             </svg>
         </button>
+
         <button id="addBlock" class="secondary" title="Add program" aria-label="Add program">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -43,20 +50,17 @@
     <p id="loadingMessage">Loading...</p>
 
     <main id="appContent" hidden>
-        <nav id="viewTabs" class="tabs">
-            <button id="gridTab" class="active">Grid</button>
-            <button id="tableTab">Table</button>
-            <span class="tabIndicator"></span>
-        </nav>
+
 
 
 
         <div id="gridView">
             <div class="viewBar">
                 <label>Session <select id="gridViewSession"></select></label>
-                
+                <nav id="dayTabs" class="tabs"></nav>
+
             </div>
-            <nav id="dayTabs" class="tabs"></nav>
+            
             <div id="grid"></div>
         </div>
 
