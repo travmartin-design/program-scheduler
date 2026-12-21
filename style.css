@@ -4,6 +4,7 @@
     --radius: 6px;
     --border: #d0d4dc;
     --text: #1f2430;
+    --headerBg: #f0eded;
 }
 
 [hidden] {
@@ -12,8 +13,11 @@
 
 
 body {
-    font-family: Calibri, monospace;
-    margin: 16px;
+    font-family: system-ui, "Segoe UI", sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 button {
@@ -181,6 +185,22 @@ dialog {
     }
 }
 
+#appContent {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px;
+}
+
+#gridView,
+#tableView {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
 #loginDialog {
     &[open] {
         display: flex;
@@ -198,28 +218,44 @@ dialog {
 }
 
 #grid {
+    flex: 1;
+    align-items: flex-start;
+    min-height: 0;
+    max-width: 100%;
+    overflow: auto;
     display: flex;
     border: 1px solid #ccc;
     width: max-content;
-    padding: 10px;
-    border-radius: 5px;
+    padding: 0 0 10px;
+    
 }
 
 #programTable {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid #ccc;
+
     & table {
-        border-collapse: collapse;
+        border-collapse: separate;
+        border-spacing: 0;
         width: 100%;
-        border: black solid 1px;
+        
     }
 
     & :is(th, td) {
-        border: #ccc solid 1px;
+        border-right: 1px solid #ccc;
+        border-bottom: 1px solid #ccc;
         padding: 4px 8px;
         text-align: left;
     }
 
     & th {
-        background: #f0eded;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--headerBg);
+        font-weight: 500;
     }
 
     & tr:nth-child(even) {
@@ -330,14 +366,22 @@ dialog {
     border-left: none;
     text-align: right;
     padding-right: 5px;
+
+    & .head {
+        margin-right: -5px;
+    }
 }
 
 .head {
     height: 30px;
     line-height: 30px;
     text-align: center;
-    font-weight: bold;
+    font-weight: 500;
     border-bottom: 1px solid #ccc;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--headerBg);
 }
 
 .body {
@@ -361,9 +405,14 @@ dialog {
     background: rgb(77, 75, 75);
     color: white;
     border-radius: 6px;
-    padding: 4px 6px;
+    padding: 1px 6px;
     font-size: 13px;
     overflow: hidden;
     user-select: none;
     border: 1px solid #3a3a3a;
+    line-height: 1.2;
+
+    & :is(b, strong) {
+        font-weight: 600;
+    }
 }
