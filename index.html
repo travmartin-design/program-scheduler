@@ -6,20 +6,40 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script type="module" src="script.js"></script>
     <link rel="stylesheet" href="style.css">
-    <title>Program Scheduler v.1.1</title>
-
+    <title>Program Scheduler</title>
 </head>
 
+
+<header class="menuBar">
+    <h1>Program Scheduler</h1>
+
+    <div class="actions">
+        <button id="copyForExcel" class="secondary" title="Copy data table" aria-label="Copy data table">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="8" y="8" width="14" height="14" rx="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                <path d="M8 13h14M8 17.5h14M13 13v9" />
+            </svg>
+        </button>
+        <button id="addBlock" class="secondary" title="Add program" aria-label="Add program">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6" />
+            </svg>
+        </button>
+
+        <div class="account">
+            <button id="logoutButton" class="quiet">Logout</button>
+            <button id="loginOpenButton" class="quiet">Log in</button>
+        </div>
+
+    </div>
+
+</header>
+
 <body>
-    <h1>Program Scheduler v.1</h1>
-    <button id="addBlock">Add program</button>
-
-    <button id="copyForExcel">Copy data for Excel</button>
-    <button id="logoutButton">Logout</button>
-    <button id="loginOpenButton">Log in</button>
-
-    <br><br>
-
     <p id="loadingMessage">Loading...</p>
 
     <main id="appContent" hidden>
@@ -32,15 +52,20 @@
 
 
         <div id="gridView">
-            <label>Session <select id="gridViewSession"></select></label>
-            <label>Day <select id="tabDay"></select></label><br><br>
-
+            <div class="viewBar">
+                <label>Session <select id="gridViewSession"></select></label>
+                <label>Day <select id="tabDay"></select></label><br><br>
+            </div>
             <div id="grid"></div>
         </div>
+
         <div id="tableView" hidden>
-            <button id="openSort">Sort</button><br><br>
+            <div class="viewBar">
+                <button id="openSort">Sort</button><br><br>
+            </div>
             <div id="programTable"></div>
         </div>
+
     </main>
 
     <!-- DIALOGS -->
@@ -61,7 +86,7 @@
             <button id="cancelAdd" class="secondary">Cancel</button>
         </div>
     </dialog>
-    
+
     <dialog id="sortDialog">
         <h3 id="sortDialogTitle">Sort</h3>
         <div id="sortRows"></div>
@@ -69,7 +94,7 @@
         <button id="applySort">Apply</button>
         <button id="cancelSort" class="secondary">Cancel</button>
     </dialog>
-    
+
     <div id="blockMenu">
         <button id="menuAdd">Add a program</button>
         <hr>
@@ -82,7 +107,7 @@
         <button id="menuEdit">Edit</button>
         <button id="menuDelete">Delete</button>
     </div>
-    
+
     <div id="timeTip"></div>
 
     <dialog id="loginDialog">
