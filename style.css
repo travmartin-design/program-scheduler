@@ -1,6 +1,6 @@
 :root {
-    --accent: #3b6fd8;
-    --accentHover: #2f5bb5;
+    --accent: #2cb369;
+    --accentHover: #24965a;
     --radius: 6px;
     --border: #d0d4dc;
     --text: #1f2430;
@@ -111,7 +111,8 @@ dialog {
     flex-wrap: wrap;
     padding: 0 20px;
     min-height: 52px;
-    border-bottom: 1px solid var(--border);
+    background: var(--accent);
+    color: white;
 
     & h1 {
         font-size: 1.2rem;
@@ -131,8 +132,26 @@ dialog {
         margin-bottom: 0;
     }
 
+    & button.secondary {
+        background: transparent;
+        color: white;
+        border-color: #ffffff66;
+
+        &:hover {
+            background: #ffffff22;
+        }
+    }
+
+    & button.quiet {
+        color: white;
+
+        &:hover {
+            background: #ffffff22;
+        }
+    }
+
     & .account {
-        border-left: 1px solid var(--border);
+        border-left: 1px solid #ffffff55;
         padding-left: 8px;
         margin-left: 4px;
     }
@@ -143,8 +162,7 @@ dialog {
     align-items: center;
     gap: 16px;
     flex-wrap: wrap;
-    min-height: 44px;
-    border-bottom: 1px solid var(--border);
+    min-height: 52px;
     margin-bottom: 8px;
 
     & label {
@@ -208,7 +226,8 @@ dialog {
     padding: 0 20px;
 }
 
-#gridView, #tableView {
+#gridView,
+#tableView {
     flex: 1;
     min-height: 0;
     display: flex;
@@ -241,7 +260,7 @@ dialog {
     border: 1px solid #ccc;
     width: max-content;
     padding: 0 0 10px;
-    
+
 }
 
 #programTable {
@@ -254,7 +273,7 @@ dialog {
         border-collapse: separate;
         border-spacing: 0;
         width: 100%;
-        
+
     }
 
     & :is(th, td) {
@@ -428,5 +447,39 @@ dialog {
 
     & :is(b, strong) {
         font-weight: 600;
+    }
+}
+
+#dayTabs {
+    align-self: center;
+    background: #eef0f4;
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+
+    & button {
+        position: relative;
+        z-index: 1;
+        background: transparent;
+        padding: 4px 12px;
+        border-radius: 6px;
+
+        &:hover {
+            background: transparent;
+            color: var(--text);
+        }
+
+        &.active {
+            color: var(--accent);
+        }
+    }
+
+    & .tabIndicator {
+        top: 3px;
+        bottom: 3px;
+        height: auto;
+        background: white;
+        border-radius: 6px;
+        box-shadow: 0 1px 2px #0000002a;
     }
 }
