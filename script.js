@@ -1,0 +1,751 @@
+
+
+// 1. SETTINGS: times are minutes since midnight
+const DAY_START = 6 * 60; //6:00
+const DAY_END = 23 * 60; //23:00
+const PX_PER_MIN = 1.5; // 1 minute = 1 pxel, so 1 hour = 60 px
+const SLOT_MINS = 15;
+let rooms = [];   // filled from rooms.csv by the Open button
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const menu = document.getElementById('blockMenu');
+const SUPABASE_URL = "https://mpshrdynoemqkhdwaltp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_L3l3Yr7ZLKhJ4dRH930DQw_ujn_YAqK";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const TABLE_COLUMNS = [
+    { key: "id", label: "ID" },
+    { key: "session_id", label: "Session" },
+    { key: "day", label: "Day" },
+    { key: "shift_code", label: "Shift Code" },
+    { key: "program_parameter_id", label: "Program" },
+    { key: "room_id", label: "Room" },
+    { key: "start", label: "Start" },
+    { key: "end", label: "End" }
+];
+
+const gridTab = document.querySelector("#gridTab");
+const tableTab = document.querySelector("#tableTab");
+const gridView = document.querySelector("#gridView");
+const tableView = document.querySelector("#tableView");
+const logoutButton = document.querySelector('#logoutButton');
+
+// 2. DEFINITIONS: variables that we need to define here to be used elsewhere.
+
+let sessions = [];
+let programs = [];
+let programParameters = [];
+
+let currentDay = "Mon";
+let menuProgram = null;
+let editingId = null;
+let menuRoom = null;
+let menuTime = null;
+let menuSession = null;
+let selectedIds = new Set();
+let sortLevels = []; // e.g. [{column: "room", ascending: true}]
+let copySource = null;
+let canEdit = false;
+
+// 3. HELPERS
+
+function showTab(tab) {
+    gridView.hidden = tab !== "grid";
+    tableView.hidden = tab !== "table";
+
+    gridTab.classList.toggle("active", tab === "grid");
+    tableTab.classList.toggle("active", tab === "table");
+
+    const activeButton = document.querySelector(".tabs button.active");
+    const indicator = document.querySelector(".tabIndicator");
+    indicator.style.left = activeButton.offsetLeft + "px";
+    indicator.style.width = activeButton.offsetWidth + "px";
+}
+
+async function updateProgram(id, changes) {
+    const { error } = await db.from("programs").update(changes).eq("id", id);
+    if (error) alert("Save failed: " + error.message);
+}
+
+async function insertProgram(row) {
+    const { data, error } = await db.from("programs").insert(row).select().single();
+    if (error) { alert("Add failed: " + error.message); return null; }
+    return data;
+}
+
+async function deleteProgram(id) {
+    const { error } = await db.from("programs").delete().eq("id", id);
+    if (error) alert("Delete failed :" + error.message);
+}
+
+async function checkLogin() {
+    const { data } = await db.auth.getSession();
+    if (!data.session) document.getElementById("loginDialog").showModal();
+    else loadFromDatabase();
+}
+
+function toTime(mins) {                   // 570 -> "9:30"
+    return Math.floor(mins / 60) + ":" + String(mins % 60).padStart(2, "0");
+};
+
+function makeColumn(title) {              // a column with a header and hour lines
+    const col = document.createElement("div");
+    col.className = "col";
+    col.innerHTML = `<div class="head">${title}</div>`;
+    const body = document.createElement("div");
+    body.className = "body";
+    body.style.height = (DAY_END - DAY_START) * PX_PER_MIN + "px";
+    for (let t = DAY_START; t < DAY_END; t += SLOT_MINS) {
+        const line = document.createElement("div");
+        line.className = "hour";
+        line.style.top = (t - DAY_START) * PX_PER_MIN + "px";
+        body.appendChild(line);
+    }
+    col.appendChild(body);
+    return { col, body };
+};
+
+function blockLabel(name, sId, start, end) {
+    if (name === "Changeover") return `<b>${name}</b> | ${sId ?? ""} | ${start}-${end}`;
+    return `<b>${name}</b> <br> ${sId ?? ""} <br> ${start}-${end}`;
+};
+
+function minutesFromTime(text) {
+    const parts = text.split(":");
+    return Number(parts[0]) * 60 + Number(parts[1]);
+};
+
+function fillDropDown(id, list) {
+    const dropdown = document.getElementById(id);
+    dropdown.innerHTML = "";
+    for (const item of list) {
+        const option = document.createElement("option");
+        option.textContent = item;
+        dropdown.appendChild(option);
+    }
+}
+
+function fillDropDownById(id, list) {
+    const dropdown = document.getElementById(id);
+    dropdown.innerHTML = "";
+    for (const item of list) {
+        const option = document.createElement("option");
+        option.textContent = item.name;
+        option.value = item.id;
+        dropdown.appendChild(option);
+    }
+}
+
+function colourFor(p) {
+    return programParameterLookup(p).portfolios.colour;
+}
+
+function programParameterLookup(p) {
+    return programParameters.find(row => row.id === p.program_parameter_id);
+}
+
+function openEditForm(p) {
+    if (!canEdit) return;
+    document.getElementById("addProgram").value = programParameterLookup(p).name;
+    document.getElementById("addDay").value = p.day;
+    document.getElementById("addShiftId").value = p.shift_code ?? "";
+    document.getElementById("addStartTime").value = toTime(p.start).padStart(5, "0");
+    document.getElementById("addEndTime").value = toTime(p.end).padStart(5, "0");
+    document.getElementById("addRoom").value = p.room_id;
+    document.getElementById("addSession").value = p.session_id;
+    editingId = p.id;
+    document.getElementById("addProgramDialogTitle").textContent = "Edit Program";
+    document.getElementById("addProgramDialog").showModal();
+}
+
+function openAddForm(room, startTime, day, session) {
+    if (!canEdit) return;
+    document.getElementById("addProgram").value = "";
+    document.getElementById("addShiftId").value = "";
+    document.getElementById("addStartTime").value = "";
+    document.getElementById("addEndTime").value = "";
+    document.getElementById("addDay").value = "";
+    document.getElementById("addRoom").value = "";
+    document.getElementById("addSession").value = "";
+    if (room) document.getElementById("addRoom").value = room.id;
+    if (day) document.getElementById("addDay").value = day;
+    if (startTime) {
+        document.getElementById("addStartTime").value = toTime(startTime).padStart(5, "0");
+        document.getElementById("addEndTime").value = toTime(startTime + 60).padStart(5, "0");
+    }
+    if (session) document.getElementById("addSession").value = session;
+    document.getElementById("addProgramDialogTitle").textContent = "Add Program";
+    document.getElementById("addProgramDialog").showModal();
+}
+
+function showMenu(e) {
+    menu.style.left = e.clientX + "px";
+    menu.style.display = "block";
+    let top = e.clientY;
+    if (top + menu.offsetHeight > window.innerHeight) { top = e.clientY - menu.offsetHeight };
+    menu.style.top = top + "px";
+}
+
+function timeAtClickPosition(e, body) {
+    const y = e.clientY - body.getBoundingClientRect().top;
+    const time = Math.floor(y / PX_PER_MIN / SLOT_MINS) * SLOT_MINS + DAY_START;
+    return time;
+}
+
+function compareByLevels(a, b) {
+    for (const level of sortLevels) {
+        const result = compareValues(a[level.column], b[level.column], level.column);
+        if (result !== 0) {
+            return level.ascending ? result : -result;
+        }
+    }
+    return 0;
+}
+
+function compareValues(x, y, column) {
+    if (column === "day") {
+        return DAYS.indexOf(x) - DAYS.indexOf(y);
+    }
+    if (typeof x === "number" && typeof y === "number") {
+        return x - y;
+    }
+    return String(x).localeCompare(String(y));
+}
+
+function makeSortRow(level) {
+    const row = document.createElement("div");
+    const columnSelect = document.createElement("select");
+    for (const column of TABLE_COLUMNS) {
+        const option = document.createElement("option");
+        option.value = column.key;
+        option.textContent = column.label;
+        columnSelect.appendChild(option);
+    }
+    columnSelect.value = level.column;
+    row.appendChild(columnSelect);
+    const directionSelect = document.createElement("select");
+    for (const direction of ["Ascending", "Descending"]) {
+        const option = document.createElement("option");
+        option.textContent = direction;
+        directionSelect.appendChild(option);
+    }
+    directionSelect.value = level.ascending ? "Ascending" : "Descending";
+    row.appendChild(directionSelect);
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "✕";
+    removeButton.addEventListener("click", () => {
+        row.remove();
+    });
+    row.appendChild(removeButton);
+    return row;
+}
+
+function toAppProgram(row) {
+    return { ...row, start: minutesFromTime(row.start_time), end: minutesFromTime(row.end_time) };
+}
+
+function toDbProgram(p) {
+    return {
+        program_parameter_id: p.program_parameter_id,
+        session_id: p.session_id,
+        day: p.day,
+        shift_code: p.shift_code || null,
+        room_id: p.room_id,
+        start_time: toTime(p.start),
+        end_time: toTime(p.end)
+    };
+}
+
+async function addChangeoverDirection(minutes, direction) {
+    menu.style.display = "none";
+    const changeoverParameter = programParameters.find(row => row.name === "Changeover");
+    if (!changeoverParameter) { alert("No 'Changeover' program found"); return; }
+
+    let changeoverStartTime;
+    switch (direction) {
+        case "above":
+            changeoverStartTime = menuProgram.start - minutes;
+            break;
+        case "below":
+            changeoverStartTime = menuProgram.end;
+            break;
+    }
+    if (changeoverStartTime === undefined) return;
+
+    const newRow = {
+        program_parameter_id: changeoverParameter.id, session_id: menuProgram.session_id, day: menuProgram.day,
+        shift_code: menuProgram.shift_code, room_id: menuProgram.room_id, start_time: toTime(changeoverStartTime),
+        end_time: toTime(changeoverStartTime + minutes)
+    };
+    const savedProgram = await insertProgram(newRow);
+    if (!savedProgram) return;
+    programs.push(toAppProgram(savedProgram));
+
+    renderGrid();
+
+}
+
+
+async function loadFromDatabase() {
+
+    const { data: sessionData } = await db.auth.getSession();
+    const role = sessionData.session?.user.app_metadata.role;
+    canEdit = role === "editor";
+
+    document.getElementById("addBlock").hidden = !canEdit;
+    document.getElementById("copyForExcel").hidden = !canEdit;
+    document.getElementById("logoutButton").hidden = !sessionData.session;
+    document.getElementById("loginOpenButton").hidden = !!sessionData.session;
+
+    const { data: dbRooms, error: errorRooms } = await db.from("rooms").select("*").order("sort_order");
+    if (errorRooms) { alert("Loading rooms failed: " + error.message); return; }
+
+    const { data: dbSessions, error: errorSessions } = await db.from("sessions").select("*").order("start_date");
+    if (errorSessions) { alert("Loading sessions failed: " + error.message); return; }
+
+    const { data: dbProgramParameters, error: errorProgramParameters } = await db.from("program_parameters").select("*, portfolios(name, code, colour)");
+    if (errorProgramParameters) { alert("Loading program parameters failed: " + error.message); return; }
+
+    const { data: dbPrograms, error: errorPrograms } = await db.from("programs").select("*").order("id");
+    if (errorPrograms) { alert("Loading programs failed: " + error.message); return; }
+
+    const dbProgramsConverted = dbPrograms.map(row => toAppProgram(row));
+
+    rooms = dbRooms;
+    sessions = dbSessions;
+    programParameters = dbProgramParameters;
+    programs = dbProgramsConverted;
+    fillDropDownById("gridViewSession", sessions);
+    fillDropDownById("addRoom", rooms);
+    fillDropDownById("addSession", sessions);
+    fillDropDown("programList", programParameters.map(row => row.name).sort());
+
+    renderGrid();
+}
+
+// 4. RENDERERS
+
+
+
+function renderGrid() {
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+
+    const timeColumnStart = makeColumn("Start");
+    timeColumnStart.col.classList.add("times");
+    timeColumnStart.body.querySelectorAll(".hour").forEach((line, i) => {
+        line.textContent = toTime(DAY_START + (i * SLOT_MINS));
+    });
+    grid.appendChild(timeColumnStart.col);
+
+    const timeColumnEnd = makeColumn("End");
+    timeColumnEnd.col.classList.add("times");
+    timeColumnEnd.body.querySelectorAll(".hour").forEach((line, i) => {
+        line.textContent = toTime(DAY_START + SLOT_MINS + (i * SLOT_MINS));
+    });
+    grid.appendChild(timeColumnEnd.col);
+
+    for (const room of rooms) {
+        const roomPrograms = programs.filter(p => p.room_id === room.id && p.day === document.getElementById("tabDay").value && p.session_id === Number(document.getElementById("gridViewSession").value));
+        const roomColumn = makeColumn(room.name);
+
+        roomColumn.body.addEventListener("contextmenu", (e) => {
+            if (!canEdit) return;
+            e.preventDefault();
+            const time = timeAtClickPosition(e, roomColumn.body);
+            document.getElementById("menuAdd").disabled = false;
+            document.getElementById("menuChangeoverBelow15").disabled = true;
+            document.getElementById("menuChangeoverBelow30").disabled = true;
+            document.getElementById("menuChangeoverAbove15").disabled = true;
+            document.getElementById("menuChangeoverAbove30").disabled = true;
+            document.getElementById("menuEdit").disabled = true;
+            document.getElementById("menuDelete").disabled = true;
+            menuRoom = room;
+            menuTime = time;
+
+            e.stopPropagation();
+            showMenu(e);
+
+        });
+
+        roomColumn.body.addEventListener("dblclick", (e) => {
+            if (!canEdit) return;
+            const time = timeAtClickPosition(e, roomColumn.body);
+            const session = document.getElementById("gridViewSession").value;
+            openAddForm(room, time, document.getElementById("tabDay").value, session);
+        })
+
+        roomColumn.body.addEventListener("pointermove", (e) => {
+            if (!canEdit) return;
+            const tip = document.getElementById("timeTip");
+            if (!e.ctrlKey) { tip.style.display = "none"; return; }
+            const time = timeAtClickPosition(e, roomColumn.body);
+            tip.textContent = toTime(time);
+            tip.style.left = e.clientX - 2 + "px";
+            tip.style.top = e.clientY - 2 + "px";
+            tip.style.display = "block";
+        });
+
+        for (const p of roomPrograms) {
+            const block = document.createElement("div");
+            block.style.background = colourFor(p);
+            block.className = "block";
+            block.innerHTML = blockLabel(programParameterLookup(p).name, p.shift_code, toTime(p.start), toTime(p.end));
+            block.style.top = (p.start - DAY_START) * PX_PER_MIN + "px";
+            block.style.height = (p.end - p.start) * PX_PER_MIN + "px";
+            let startY = null;
+
+            block.addEventListener("pointerdown", (e) => {
+                if (!canEdit) return;
+                block.style.background = "#6b93e4";
+                startY = e.clientY;
+                block.setPointerCapture(e.pointerId);
+                //block.textContent = e.clientY - startY;
+            });
+
+            block.addEventListener("pointermove", (e) => {
+                if (!canEdit) return;
+                if (startY === null) return;
+                const minutesMoved = (e.clientY - startY) / PX_PER_MIN;
+                const snapped = Math.round(minutesMoved / SLOT_MINS) * SLOT_MINS;
+                if (snapped !== 0) { block.style.background = "orange" } else { block.style.background = "#6b93e4" };
+                block.innerHTML = blockLabel(programParameterLookup(p).name, p.shift_code, toTime(p.start + snapped), toTime(p.end + snapped));
+                block.style.top = (p.start + snapped - DAY_START) * PX_PER_MIN + "px";
+            });
+
+            block.addEventListener("pointerup", (e) => {
+                if (!canEdit) return;
+                const minutesMoved = (e.clientY - startY) / PX_PER_MIN;
+                const snapped = Math.round(minutesMoved / SLOT_MINS) * SLOT_MINS;
+                if (snapped === 0) {
+                    startY = null;
+                    block.style.background = colourFor(p);
+                    return;
+                }
+                p.start = p.start + snapped;
+                p.end = p.end + snapped;
+
+                renderGrid();
+                updateProgram(p.id, { start_time: toTime(p.start), end_time: toTime(p.end) });
+            });
+
+            block.addEventListener("dblclick", (e) => {
+                if (!canEdit) return;
+                e.stopPropagation();
+                openEditForm(p);
+            });
+
+            block.addEventListener("contextmenu", (e) => {
+                if (!canEdit) return;
+                menuProgram = p;
+                document.getElementById("menuAdd").disabled = true;
+                document.getElementById("menuChangeoverBelow15").disabled = false;
+                document.getElementById("menuChangeoverBelow30").disabled = false;
+                document.getElementById("menuChangeoverAbove15").disabled = false;
+                document.getElementById("menuChangeoverAbove30").disabled = false;
+                document.getElementById("menuEdit").disabled = false;
+                document.getElementById("menuDelete").disabled = false;
+                e.preventDefault();
+                e.stopPropagation();
+                showMenu(e);
+
+
+            });
+
+            roomColumn.body.appendChild(block);
+        }
+        grid.appendChild(roomColumn.col);
+    }
+    renderTable();
+}
+
+function renderTable() {
+    const programTable = document.getElementById("programTable");
+    programTable.innerHTML = "";
+    const table = document.createElement("table");
+    const headerRow = document.createElement("tr");
+    for (const column of TABLE_COLUMNS) {
+        const th = document.createElement("th");
+        th.textContent = column.label;
+        headerRow.appendChild(th);
+    }
+
+    table.appendChild(headerRow);
+
+    const displayPrograms = [...programs];
+    displayPrograms.sort(compareByLevels);
+
+    for (const p of displayPrograms) {
+        const row = document.createElement("tr");
+        for (const column of TABLE_COLUMNS) {
+            const header = column.key;
+            const td = document.createElement("td");
+            switch (header) {
+                case "day": {
+                    const inputDay = document.createElement("select");
+                    for (const d of DAYS) {
+                        const option = document.createElement("option");
+                        option.textContent = d;
+                        inputDay.appendChild(option);
+                    }
+
+                    td.appendChild(inputDay);
+                    inputDay.value = p[header];
+                    break;
+                }
+                case "shiftId": {
+                    const inputShiftId = document.createElement("input");
+
+                    td.appendChild(inputShiftId);
+                    inputShiftId.value = p[header];
+                    break;
+                }
+                case "name": {
+                    const inputName = document.createElement("input");
+                    inputName.setAttribute("list", "programList");
+                    inputName.value = p[header];
+                    td.appendChild(inputName);
+                    break;
+                }
+                case "room": {
+                    const inputRoom = document.createElement("select");
+                    for (const r of rooms) {
+                        const option = document.createElement("option");
+                        option.textContent = r;
+                        inputRoom.appendChild(option);
+                    }
+
+                    td.appendChild(inputRoom);
+                    inputRoom.value = p[header];
+                    break;
+                }
+                case "room_id":
+                    td.textContent = rooms.find(room => room.id === p.room_id).name;
+                    break;
+                case "session_id":
+                    td.textContent = sessions.find(session => session.id === p.session_id).name;
+                    break;
+                case "program_parameter_id":
+                    td.textContent = programParameterLookup(p).name;
+                    break;
+                case "start":
+                case "end": {
+                    const inputTime = document.createElement("input");
+                    inputTime.type = "time";
+                    inputTime.value = toTime(p[header]).padStart(5, "0");
+                    td.appendChild(inputTime);
+                    break;
+                }
+
+                default:
+                    td.textContent = p[header];
+            }
+
+            const control = td.querySelector("input, select");
+            if (control) control.addEventListener("change", () => {
+                if (header === "start" || header === "end") {
+                    p[header] = minutesFromTime(control.value);
+                } else {
+                    p[header] = control.value;
+                }
+                renderGrid();
+            });
+            row.appendChild(td);
+        }
+        table.appendChild(row);
+    }
+
+    programTable.appendChild(table);
+
+}
+
+function renderSortRows() {
+    const sortRows = document.getElementById("sortRows");
+    sortRows.innerHTML = "";
+    for (const level of sortLevels) {
+        sortRows.appendChild(makeSortRow(level));
+    }
+}
+
+// 5. LISTENERS
+
+logoutButton.addEventListener("click", async () => {
+    await db.auth.signOut();
+    location.reload();
+});
+
+document.getElementById("addBlock").addEventListener("click", () => {
+    if (!canEdit) return;
+    openAddForm();
+});
+
+document.getElementById("cancelAdd").addEventListener("click", () => {
+    document.getElementById("addProgramDialog").close();
+});
+
+document.getElementById("saveAdd").addEventListener("click", async () => {
+    const name = document.getElementById("addProgram").value;
+    const parameter = programParameters.find(row => row.name === name);
+    if (!parameter) { alert("Unknown program: " + name); return; }
+    const day = document.getElementById("addDay").value;
+    const sId = document.getElementById("addShiftId").value;
+    const start = minutesFromTime(document.getElementById("addStartTime").value);
+    const end = minutesFromTime(document.getElementById("addEndTime").value);
+    const room = Number(document.getElementById("addRoom").value);
+    const session = Number(document.getElementById("addSession").value);
+
+
+    if (editingId === null) {
+        const newRow = {
+            program_parameter_id: parameter.id, session_id: session, day: day, shift_code: sId,
+            room_id: room, start_time: toTime(start), end_time: toTime(end)
+        };
+        const savedProgram = await insertProgram(newRow);
+        if (!savedProgram) return;
+        programs.push(toAppProgram(savedProgram));
+    }
+    else {
+        const p = programs.find(prog => prog.id === editingId);
+        p.program_parameter_id = parameter.id;
+        p.session_id = session;
+        p.day = day;
+        p.shift_code = sId;
+        p.start = start;
+        p.end = end;
+        p.room_id = room;
+        updateProgram(p.id, toDbProgram(p));
+
+    }
+    editingId = null;
+    document.getElementById("addProgramDialog").close();
+    renderGrid();
+});
+
+document.getElementById("tabDay").addEventListener("change", () => {
+    renderGrid();
+});
+
+document.getElementById("gridViewSession").addEventListener("change", () => {
+    renderGrid();
+});
+
+document.getElementById("menuAdd").addEventListener("click", () => {
+    menu.style.display = "none";
+    openAddForm(menuRoom, menuTime, document.getElementById("tabDay").value, document.getElementById("gridViewSession").value);
+})
+
+document.getElementById("menuChangeoverAbove15").addEventListener("click", () => {
+    addChangeoverDirection(15, "above");
+})
+
+document.getElementById("menuChangeoverAbove30").addEventListener("click", () => {
+    addChangeoverDirection(30, "above");
+})
+
+document.getElementById("menuChangeoverBelow15").addEventListener("click", () => {
+    addChangeoverDirection(15, "below");
+})
+
+document.getElementById("menuChangeoverBelow30").addEventListener("click", () => {
+    addChangeoverDirection(30, "below");
+})
+
+document.getElementById("menuEdit").addEventListener("click", () => {
+    menu.style.display = "none";
+    openEditForm(menuProgram);
+})
+
+document.getElementById("menuDelete").addEventListener("click", () => {
+    menu.style.display = "none";
+    if (!confirm("Delete " + programParameterLookup(menuProgram).name + "?")) return;
+    const index = programs.indexOf(menuProgram);
+    if (index === -1) { return }
+    programs.splice(index, 1);
+    deleteProgram(menuProgram.id);
+    renderGrid();
+})
+
+document.addEventListener("click", () => {
+    menu.style.display = "none";
+});
+
+document.addEventListener("contextmenu", () => {
+    menu.style.display = "none";
+})
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") menu.style.display = "none";
+})
+
+document.getElementById("openSort").addEventListener("click", () => {
+    renderSortRows();
+    document.getElementById("sortDialog").showModal();
+});
+
+document.getElementById("cancelSort").addEventListener("click", () => {
+    document.getElementById("sortDialog").close();
+});
+
+document.getElementById("applySort").addEventListener("click", () => {
+    const newLevels = [];
+    for (const row of document.getElementById("sortRows").children) {
+        const selects = row.querySelectorAll("select");
+        newLevels.push({ column: selects[0].value, ascending: selects[1].value === "Ascending" });
+    }
+    sortLevels = newLevels;
+    renderTable();
+    document.getElementById("sortDialog").close();
+});
+
+document.getElementById("addSortLevel").addEventListener("click", () => {
+    const sortRows = document.getElementById("sortRows");
+    sortRows.appendChild(makeSortRow({ column: TABLE_COLUMNS[0].key, ascending: true }));
+});
+
+document.getElementById("loginButton").addEventListener("click", async () => {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    const { error } = await db.auth.signInWithPassword({ email: email, password: password });
+    if (error) { alert("Login failed: " + error.message); return; }
+    document.getElementById("loginDialog").close();
+    loadFromDatabase();
+});
+
+document.getElementById("signupButton").addEventListener("click", async () => {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    const { error } = await db.auth.signUp({ email: email, password: password });
+    if (error) { alert("Sign-up failed: " + error.message); return; }
+    alert("Account created. You'll see the schedule once I've aprroved your account.  --Trav");
+    document.getElementById("loginDialog").close();
+    loadFromDatabase();
+});
+
+document.getElementById("copyForExcel").addEventListener("click", async () => {
+    console.log("copy clicked");
+    const sessionID = Number(document.getElementById("gridViewSession").value);
+    const exportPrograms = programs.filter(p => p.session_id === sessionID);
+    exportPrograms.sort((a, b) =>
+        programParameterLookup(a).portfolios.name.localeCompare(programParameterLookup(b).portfolios.name)
+        || DAYS.indexOf(a.day) - DAYS.indexOf(b.day)
+        || a.start - b.start
+    );
+    const lines = exportPrograms.map(p => [p.day, programParameterLookup(p).name, toTime(p.start), toTime(p.end), (p.end - p.start) / 60,
+    rooms.find(room => room.id === p.room_id).name, p.shift_code,
+    sessions.find(session => session.id === p.session_id).name].join("\t"));
+    await navigator.clipboard.writeText(lines.join("\n"));
+    alert("Copied " + lines.length + " rows.");
+});
+
+document.getElementById("loginOpenButton").addEventListener("click", () => {
+    document.getElementById("loginDialog").showModal();
+});
+
+gridTab.addEventListener("click", () => showTab("grid"));
+tableTab.addEventListener("click", () => showTab("table"));
+
+showTab("grid");
+
+fillDropDown("addDay", DAYS);
+fillDropDown("tabDay", DAYS);
+
+renderGrid();
+loadFromDatabase();
