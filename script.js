@@ -503,38 +503,36 @@ function renderTable() {
                     inputDay.value = p[header];
                     break;
                 }
-                case "shiftId": {
-                    const inputShiftId = document.createElement("input");
-
-                    td.appendChild(inputShiftId);
-                    inputShiftId.value = p[header];
+                case "shift_code": {
+                    const inputShiftCode = document.createElement("input");
+                    inputShiftCode.value = p[header];
+                    td.appendChild(inputShiftCode);
                     break;
                 }
-                case "name": {
-                    const inputName = document.createElement("input");
-                    inputName.setAttribute("list", "programList");
-                    inputName.value = p[header];
-                    td.appendChild(inputName);
-                    break;
-                }
-                case "room": {
+                case "room_id": {
                     const inputRoom = document.createElement("select");
-                    for (const r of rooms) {
+                    for (const room of rooms) {
                         const option = document.createElement("option");
-                        option.textContent = r;
+                        option.value = room.id;
+                        option.textContent = room.name;
                         inputRoom.appendChild(option);
                     }
-
                     td.appendChild(inputRoom);
                     inputRoom.value = p[header];
                     break;
                 }
-                case "room_id":
-                    td.textContent = rooms.find(room => room.id === p.room_id).name;
+                case "session_id": {
+                    const inputSession = document.createElement("select");
+                    for (const session of sessions) {
+                        const option = document.createElement("option");
+                        option.value = session.id;
+                        option.textContent = session.name;
+                        inputSession.appendChild(option);
+                    }
+                    td.appendChild(inputSession);
+                    inputSession.value = p[header];
                     break;
-                case "session_id":
-                    td.textContent = sessions.find(session => session.id === p.session_id).name;
-                    break;
+                }
                 case "program_parameter_id":
                     td.textContent = programParameterLookup(p).name;
                     break;
@@ -552,14 +550,22 @@ function renderTable() {
             }
 
             const control = td.querySelector("input, select");
+            if (control) control.disabled = !canEdit;
+
             if (control) control.addEventListener("change", () => {
                 if (header === "start" || header === "end") {
                     p[header] = minutesFromTime(control.value);
+                    updateProgram(p.id, { [header + "_time"]: control.value });
+                } else if (header.endsWith("_id")) {
+                    p[header] = Number(control.value);
+                    updateProgram(p.id, { [header]: p[header] });
                 } else {
                     p[header] = control.value;
+                    updateProgram(p.id, { [header]: control.value });
                 }
                 renderGrid();
             });
+
             row.appendChild(td);
         }
         table.appendChild(row);
