@@ -132,6 +132,26 @@ dialog {
         margin-bottom: 0;
     }
 
+    & .tabs button {
+        background: transparent;
+        color: #ffffffaa;
+
+        &:hover {
+            background: #ffffff22;
+        }
+
+        &.active {
+            color: white;
+        }
+    }
+
+    & .tabs .tabIndicator {
+        background: white;
+        bottom: 0px;
+        height: 3px;
+        border-radius: 2px;
+    }
+
     & button.secondary {
         background: transparent;
         color: white;
