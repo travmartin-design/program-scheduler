@@ -322,6 +322,11 @@ dialog {
         height: 100%;
         box-sizing: border-box;
         padding: 4px 8px;
+
+        &:focus {
+            box-shadow: inset 0 0 0 2px var(--accent);
+            border-radius: 0;
+        }
     }
 
     & td:has(input, select) {
@@ -330,6 +335,8 @@ dialog {
         padding-top: 0;
         padding-bottom: 0
     }
+
+
 }
 
 #addProgramDialog {

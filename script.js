@@ -533,9 +533,19 @@ function renderTable() {
                     inputSession.value = p[header];
                     break;
                 }
-                case "program_parameter_id":
-                    td.textContent = programParameterLookup(p).name;
+                case "program_parameter_id": {
+                    const inputProgram = document.createElement("select");
+                    for (const programParameter of [...programParameters].sort((a,b) => a.name.localeCompare(b.name))) {
+                        const option = document.createElement("option");
+                        option.value = programParameter.id;
+                        option.textContent = programParameter.name;
+                        inputProgram.appendChild(option);
+                    }
+                    td.appendChild(inputProgram);
+                    inputProgram.value = p[header];
+                    
                     break;
+                }
                 case "start":
                 case "end": {
                     const inputTime = document.createElement("input");
