@@ -1,6 +1,11 @@
 
 
 // 1. SETTINGS: times are minutes since midnight
+const SUPABASE_URL = "https://mpshrdynoemqkhdwaltp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_L3l3Yr7ZLKhJ4dRH930DQw_ujn_YAqK";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+window.db = db;
+
 const DAY_START = 6 * 60; //6:00
 const DAY_END = 23 * 60; //23:00
 const PX_PER_MIN = 1.5; // 1 minute = 1 pxel, so 1 hour = 60 px
@@ -8,9 +13,7 @@ const SLOT_MINS = 15;
 let rooms = [];   // filled from rooms.csv by the Open button
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const menu = document.getElementById('blockMenu');
-const SUPABASE_URL = "https://mpshrdynoemqkhdwaltp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_L3l3Yr7ZLKhJ4dRH930DQw_ujn_YAqK";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const TABLE_COLUMNS = [
     { key: "id", label: "ID" },
     { key: "session_id", label: "Session" },
