@@ -479,7 +479,7 @@ dialog {
     }
 }
 
-#dayTabs {
+#dayTabs, #programViewSwitch {
     align-self: center;
     background: #eef0f4;
     border-radius: 8px;

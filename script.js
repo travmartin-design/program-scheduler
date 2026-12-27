@@ -66,6 +66,7 @@ function showProgramView(view) {
     document.getElementById("openSort").hidden = view !== "table";
     document.getElementById("gridViewButton").classList.toggle("active", view === "grid");
     document.getElementById("tableViewButton").classList.toggle("active", view === "table");
+    moveIndicator(document.getElementById("programViewSwitch"));
 }
 
 async function updateProgram(id, changes) {
@@ -789,9 +790,9 @@ document.getElementById("loginOpenButton").addEventListener("click", () => {
 
 document.getElementById("programsTab").addEventListener("click", () => showTab("programs"));
 document.getElementById("staffingTab").addEventListener("click", () => showTab("staffing"));
+document.getElementById("gridViewButton").addEventListener("click", () => showProgramView("grid"));
+document.getElementById("tableViewButton").addEventListener("click", () => showProgramView("table"));
 
-//gridTab.addEventListener("click", () => showTab("grid"));
-//tableTab.addEventListener("click", () => showTab("table"));
 
 showTab("programs");
 
