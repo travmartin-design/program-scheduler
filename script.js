@@ -866,6 +866,14 @@ document.getElementById("staffTab").addEventListener("click", () => showStaffing
 document.getElementById("patternsTab").addEventListener("click", () => showStaffingView("patterns"));
 document.getElementById("assignmentsTab").addEventListener("click", () => showStaffingView("assignments"));
 
+document.getElementById("addStaffButton").addEventListener("click", () => {
+    document.getElementById("staffDialog").showModal();
+});
+
+document.getElementById("staffCancel").addEventListener("click", () => {
+    document.getElementById("staffDialog").close();
+});
+
 
 showTab("programs");
 
