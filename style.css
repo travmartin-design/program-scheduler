@@ -257,7 +257,8 @@ dialog {
     flex-direction: column;
 }
 
-#loginDialog {
+#loginDialog,
+#staffDialog {
     &[open] {
         display: flex;
         flex-direction: column;
@@ -270,6 +271,16 @@ dialog {
         flex-direction: column;
         gap: 4px;
         font-size: 0.9em;
+    }
+
+    & label:has(input[type="checkbox"]) {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+
+        & input {
+            width: auto;
+        }
     }
 }
 
@@ -286,7 +297,8 @@ dialog {
 
 }
 
-#programTable, #staffTable {
+#programTable,
+#staffTable {
     flex: 1;
     min-height: 0;
     overflow: auto;
@@ -484,7 +496,9 @@ dialog {
     }
 }
 
-#dayTabs, #programViewSwitch, #staffingTabs {
+#dayTabs,
+#programViewSwitch,
+#staffingTabs {
     align-self: center;
     background: #eef0f4;
     border-radius: 8px;
