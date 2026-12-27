@@ -62,6 +62,11 @@ let staff = [];
 
 // 3. HELPERS
 
+function valueOrNull(inputId) {
+    const value = document.getElementById(inputId).value.trim();
+    return value === "" ? null : value;
+}
+
 function showTab(tab) {
     document.getElementById("programsView").hidden = tab !== "programs";
     document.getElementById("staffingView").hidden = tab !== "staffing";
