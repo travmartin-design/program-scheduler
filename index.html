@@ -12,13 +12,13 @@
 
 <header class="menuBar">
     <h1>Program Scheduler</h1>
-    
+
     <nav id="viewTabs" class="tabs">
-        <button id="gridTab" class="active">Grid</button>
-        <button id="tableTab">Table</button>
+        <button id="programsTab" class="active">Programs</button>
+        <button id="staffingTab">Staffing</button>
         <span class="tabIndicator"></span>
     </nav>
-    
+
     <div class="actions">
         <button id="copyForExcel" class="secondary" title="Copy data table" aria-label="Copy data table">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -52,24 +52,28 @@
     <main id="appContent" hidden>
 
 
-
-
-        <div id="gridView">
+        <section id="programsView">
             <div class="viewBar">
                 <label>Session <select id="gridViewSession"></select></label>
                 <nav id="dayTabs" class="tabs"></nav>
-
-            </div>
-            
-            <div id="grid"></div>
-        </div>
-
-        <div id="tableView" hidden>
-            <div class="viewBar">
                 <button id="openSort">Sort</button><br><br>
-            </div>
-            <div id="programTable"></div>
-        </div>
+
+                <nav id="programViewSwitch" class="tabs">
+                    <button id="gridViewButton" class="active">Grid</button>
+                    <button id="tableViewButton">Table</button>
+                </nav>
+
+                <div id="gridView">
+                    <div id="grid"></div>
+                </div>
+                <div id="tableView" hidden>
+                    <div id="programTable"></div>
+                </div>
+        </section>
+
+        <section id="staffingView" hidden>
+            <p>Staffing coming soon</p>
+        </section>
 
     </main>
 

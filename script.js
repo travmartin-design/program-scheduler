@@ -52,16 +52,20 @@ let selectedDay = DAYS[0];
 // 3. HELPERS
 
 function showTab(tab) {
-    gridView.hidden = tab !== "grid";
-    tableView.hidden = tab !== "table";
+    document.getElementById("programsView").hidden = tab !== "programs";
+    document.getElementById("staffingView").hidden = tab !== "staffing";
+    document.getElementById("programsTab").classList.toggle("active", tab === "programs");
+    document.getElementById("staffingTab").classList.toggle("active", tab === "staffing");
+    moveIndicator(document.getElementById("viewTabs"));
+}
 
-    gridTab.classList.toggle("active", tab === "grid");
-    tableTab.classList.toggle("active", tab === "table");
-
-    const activeButton = document.querySelector(".tabs button.active");
-    const indicator = document.querySelector(".tabIndicator");
-    indicator.style.left = activeButton.offsetLeft + "px";
-    indicator.style.width = activeButton.offsetWidth + "px";
+function showProgramView(view) {
+    document.getElementById("gridView").hidden = view !== "grid";
+    document.getElementById("tableView").hidden = view !== "table";
+    document.getElementById("dayTabs").hidden = view !== "grid";
+    document.getElementById("openSort").hidden = view !== "table";
+    document.getElementById("gridViewButton").classList.toggle("active", view === "grid");
+    document.getElementById("tableViewButton").classList.toggle("active", view === "table");
 }
 
 async function updateProgram(id, changes) {
@@ -296,6 +300,7 @@ async function loadFromDatabase() {
 
     document.getElementById("addBlock").hidden = !canEdit;
     document.getElementById("copyForExcel").hidden = !canEdit;
+    document.getElementById("staffingTab").hidden = !canEdit;
     document.getElementById("logoutButton").hidden = !sessionData.session;
     document.getElementById("loginOpenButton").hidden = !!sessionData.session;
 
@@ -325,6 +330,7 @@ async function loadFromDatabase() {
     renderGrid();
     document.getElementById("loadingMessage").hidden = true;
     document.getElementById("appContent").hidden = false;
+    showProgramView("grid");
     moveIndicator(document.getElementById("dayTabs"));
     moveIndicator(document.getElementById("viewTabs"));
 }
@@ -781,10 +787,13 @@ document.getElementById("loginOpenButton").addEventListener("click", () => {
     document.getElementById("loginDialog").showModal();
 });
 
-gridTab.addEventListener("click", () => showTab("grid"));
-tableTab.addEventListener("click", () => showTab("table"));
+document.getElementById("programsTab").addEventListener("click", () => showTab("programs"));
+document.getElementById("staffingTab").addEventListener("click", () => showTab("staffing"));
 
-showTab("grid");
+//gridTab.addEventListener("click", () => showTab("grid"));
+//tableTab.addEventListener("click", () => showTab("table"));
+
+showTab("programs");
 
 fillDropDown("addDay", DAYS);
 
