@@ -49,6 +49,8 @@ let copySource = null;
 let canEdit = false;
 let selectedDay = DAYS[0];
 
+let staff = [];
+
 // 3. HELPERS
 
 function showTab(tab) {
@@ -57,6 +59,11 @@ function showTab(tab) {
     document.getElementById("programsTab").classList.toggle("active", tab === "programs");
     document.getElementById("staffingTab").classList.toggle("active", tab === "staffing");
     moveIndicator(document.getElementById("viewTabs"));
+    if (tab === "staffing") {
+
+        moveIndicator(document.getElementById("staffingTabs"));
+        loadStaff();
+    }
 }
 
 function showProgramView(view) {
@@ -70,6 +77,16 @@ function showProgramView(view) {
         document.getElementById("dayTabs").hidden = view !== "grid";
         document.getElementById("openSort").hidden = view !== "table";
     }, 250);
+}
+
+function showStaffingView(view) {
+    document.getElementById("staffView").hidden = view !== "staff";
+    document.getElementById("patternsView").hidden = view !== "patterns";
+    document.getElementById("assignmentsView").hidden = view !== "assignments";
+    document.getElementById("staffTab").classList.toggle("active", view === "staff");
+    document.getElementById("patternsTab").classList.toggle("active", view === "patterns");
+    document.getElementById("assignmentsTab").classList.toggle("active", view === "assignments");
+    moveIndicator(document.getElementById("staffingTabs"));
 }
 
 async function updateProgram(id, changes) {
@@ -337,6 +354,20 @@ async function loadFromDatabase() {
     showProgramView("grid");
     moveIndicator(document.getElementById("dayTabs"));
     moveIndicator(document.getElementById("viewTabs"));
+}
+
+async function loadStaff() {
+    const { data: dbStaff, error: errorStaff } = await db
+        .from("dim_staff")
+        .select("*")
+        .order("last_name")
+        .order("first_name");
+    if (errorStaff) {
+        alert("Could not load staff: " + errorStaff.message);
+        return;
+    }
+    staff = dbStaff;
+    console.log(staff);
 }
 
 function moveIndicator(tabBar) {
@@ -795,6 +826,9 @@ document.getElementById("programsTab").addEventListener("click", () => showTab("
 document.getElementById("staffingTab").addEventListener("click", () => showTab("staffing"));
 document.getElementById("gridViewButton").addEventListener("click", () => showProgramView("grid"));
 document.getElementById("tableViewButton").addEventListener("click", () => showProgramView("table"));
+document.getElementById("staffTab").addEventListener("click", () => showStaffingView("staff"));
+document.getElementById("patternsTab").addEventListener("click", () => showStaffingView("patterns"));
+document.getElementById("assignmentsTab").addEventListener("click", () => showStaffingView("assignments"));
 
 
 showTab("programs");
