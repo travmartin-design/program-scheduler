@@ -249,7 +249,8 @@ dialog {
 #programsView,
 #staffingView,
 #gridView,
-#tableView {
+#tableView,
+#staffView {
     flex: 1;
     min-height: 0;
     display: flex;
@@ -285,7 +286,7 @@ dialog {
 
 }
 
-#programTable {
+#programTable, #staffTable {
     flex: 1;
     min-height: 0;
     overflow: auto;
@@ -339,6 +340,10 @@ dialog {
     }
 
 
+}
+
+#staffTable {
+    flex: 0 1 auto;
 }
 
 #addProgramDialog {

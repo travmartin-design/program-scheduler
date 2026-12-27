@@ -25,6 +25,15 @@ const TABLE_COLUMNS = [
     { key: "end", label: "End" }
 ];
 
+const STAFF_COLUMNS = [
+    { key: "name", label: "Name" },
+    { key: "employee_number", label: "Employee #" },
+    { key: "email_work", label: "Work email" },
+    { key: "email_personal", label: "Personal email" },
+    { key: "phone", label: "Phone" },
+    { key: "active", label: "Active" }
+];
+
 const gridTab = document.querySelector("#gridTab");
 const tableTab = document.querySelector("#tableTab");
 const gridView = document.querySelector("#gridView");
@@ -367,7 +376,7 @@ async function loadStaff() {
         return;
     }
     staff = dbStaff;
-    console.log(staff);
+    renderStaff();
 }
 
 function moveIndicator(tabBar) {
@@ -659,6 +668,33 @@ function renderDayTabs() {
     const indicator = document.createElement("span");
     indicator.className = "tabIndicator";
     dayTabs.appendChild(indicator);
+}
+
+function renderStaff() {
+    const table = document.createElement("table");
+
+    const headerRow = table.insertRow();
+    for (const column of STAFF_COLUMNS) {
+        const th = document.createElement("th");
+        th.textContent = column.label;
+        headerRow.appendChild(th);
+    }
+
+    for (const staffMember of staff) {
+        const row = table.insertRow();
+        for (const column of STAFF_COLUMNS) {
+            const td = row.insertCell();
+            if (column.key === "name") {
+                td.textContent = staffMember.first_name + " " + staffMember.last_name;
+            } else if (column.key === "active") {
+                td.textContent = staffMember.active ? "✓" : "";
+            } else {
+                td.textContent = staffMember[column.key] ?? "";
+            }
+        }
+    }
+
+    document.getElementById("staffTable").replaceChildren(table);
 }
 
 // 5. LISTENERS
