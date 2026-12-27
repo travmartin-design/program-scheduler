@@ -863,6 +863,32 @@ document.getElementById("loginOpenButton").addEventListener("click", () => {
     document.getElementById("loginDialog").showModal();
 });
 
+document.getElementById("staffSave").addEventListener("click", async () => {
+    const newStaffMember = {
+        first_name: valueOrNull("staffFirstName"),
+        last_name: valueOrNull("staffLastName"),
+        employee_number: valueOrNull("staffEmployeeNumber"),
+        email_work: valueOrNull("staffEmailWork"),
+        email_personal: valueOrNull("staffEmailPersonal"),
+        phone: valueOrNull("staffPhone"),
+        active: document.getElementById("staffActive").checked
+    };
+
+    if (!newStaffMember.first_name || !newStaffMember.last_name) {
+        alert("First and last name are required.");
+        return;
+    }
+
+    const { error: errorInsert } = await db.from("dim_staff").insert(newStaffMember);
+    if (errorInsert) {
+        alert("Could not save staff: " + errorInsert.message);
+        return;
+    }
+
+    document.getElementById("staffDialog").close();
+    loadStaff();
+});
+
 document.getElementById("programsTab").addEventListener("click", () => showTab("programs"));
 document.getElementById("staffingTab").addEventListener("click", () => showTab("staffing"));
 document.getElementById("gridViewButton").addEventListener("click", () => showProgramView("grid"));
