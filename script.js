@@ -60,13 +60,16 @@ function showTab(tab) {
 }
 
 function showProgramView(view) {
-    document.getElementById("gridView").hidden = view !== "grid";
-    document.getElementById("tableView").hidden = view !== "table";
-    document.getElementById("dayTabs").hidden = view !== "grid";
-    document.getElementById("openSort").hidden = view !== "table";
     document.getElementById("gridViewButton").classList.toggle("active", view === "grid");
     document.getElementById("tableViewButton").classList.toggle("active", view === "table");
     moveIndicator(document.getElementById("programViewSwitch"));
+
+    setTimeout(() => {
+        document.getElementById("gridView").hidden = view !== "grid";
+        document.getElementById("tableView").hidden = view !== "table";
+        document.getElementById("dayTabs").hidden = view !== "grid";
+        document.getElementById("openSort").hidden = view !== "table";
+    }, 250);
 }
 
 async function updateProgram(id, changes) {
@@ -545,7 +548,7 @@ function renderTable() {
                 }
                 case "program_parameter_id": {
                     const inputProgram = document.createElement("select");
-                    for (const programParameter of [...programParameters].sort((a,b) => a.name.localeCompare(b.name))) {
+                    for (const programParameter of [...programParameters].sort((a, b) => a.name.localeCompare(b.name))) {
                         const option = document.createElement("option");
                         option.value = programParameter.id;
                         option.textContent = programParameter.name;
@@ -553,7 +556,7 @@ function renderTable() {
                     }
                     td.appendChild(inputProgram);
                     inputProgram.value = p[header];
-                    
+
                     break;
                 }
                 case "start":
