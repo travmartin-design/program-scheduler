@@ -43,27 +43,30 @@
                 <nav id="dayTabs" class="tabs"></nav>
                 <button id="openSort">Sort</button><br><br>
 
-                <nav id="programViewSwitch" class="tabs">
-                    <button id="gridViewButton" class="active">Grid</button>
-                    <button id="tableViewButton">Table</button>
-                </nav>
+                <div class="viewActions">
 
-                <button id="copyForExcel" class="secondary" title="Copy data table" aria-label="Copy data table">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="8" y="8" width="14" height="14" rx="2" />
-                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                        <path d="M8 13h14M8 17.5h14M13 13v9" />
-                    </svg>
-                </button>
+                    <nav id="programViewSwitch" class="tabs">
+                        <button id="gridViewButton" class="active">Grid</button>
+                        <button id="tableViewButton">Table</button>
+                    </nav>
 
-                <button id="addBlock" class="secondary" title="Add program" aria-label="Add program">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                        <path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6" />
-                    </svg>
-                </button>
+                    <button id="copyForExcel" class="secondary" title="Copy data table" aria-label="Copy data table">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="8" y="8" width="14" height="14" rx="2" />
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                            <path d="M8 13h14M8 17.5h14M13 13v9" />
+                        </svg>
+                    </button>
+
+                    <button id="addBlock" class="secondary" title="Add program" aria-label="Add program">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <path d="M16 2v4M8 2v4M3 10h18M12 13v6M9 16h6" />
+                        </svg>
+                    </button>
+                </div>
 
                 <div id="gridView">
                     <div id="grid"></div>
