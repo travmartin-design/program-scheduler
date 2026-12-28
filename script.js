@@ -893,14 +893,22 @@ document.getElementById("staffSave").addEventListener("click", async () => {
         return;
     }
 
-    const { error: errorInsert } = await db.from("dim_staff").insert(newStaffMember);
-    if (errorInsert) {
-        alert("Could not save staff: " + errorInsert.message);
+    const { error: errorSave } = editingStaffId
+        ? await db.from("dim_staff").update(newStaffMember).eq("id", editingStaffId)
+        : await db.from("dim_staff").insert(newStaffMember);
+    if (errorSave) {
+        alert("Could not save staff: " + errorSave.message);
         return;
     }
 
     document.getElementById("staffDialog").close();
     loadStaff();
+});
+
+document.getElementById("addStaffButton").addEventListener("click", () => openStaffDialog());
+
+document.getElementById("staffCancel").addEventListener("click", () => {
+    document.getElementById("staffDialog").close();
 });
 
 document.getElementById("programsTab").addEventListener("click", () => showTab("programs"));
@@ -911,11 +919,6 @@ document.getElementById("staffTab").addEventListener("click", () => showStaffing
 document.getElementById("patternsTab").addEventListener("click", () => showStaffingView("patterns"));
 document.getElementById("assignmentsTab").addEventListener("click", () => showStaffingView("assignments"));
 
-document.getElementById("addStaffButton").addEventListener("click", () => openStaffDialog());
-
-document.getElementById("staffCancel").addEventListener("click", () => {
-    document.getElementById("staffDialog").close();
-});
 
 
 showTab("programs");
