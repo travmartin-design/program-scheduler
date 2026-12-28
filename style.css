@@ -359,6 +359,14 @@ dialog {
     flex: 0 1 auto;
 }
 
+.staffRow {
+    cursor: pointer;
+
+    &:hover {
+        background: #eef0f4;
+    }
+}
+
 #addProgramDialog {
 
 

@@ -701,6 +701,8 @@ function renderStaff() {
 
     for (const staffMember of staff) {
         const row = table.insertRow();
+        row.classList.add("staffRow");
+        row.addEventListener("click", () => openStaffDialog(staffMember));
         for (const column of STAFF_COLUMNS) {
             const td = row.insertCell();
             if (column.key === "name") {
