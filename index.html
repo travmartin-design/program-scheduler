@@ -126,6 +126,7 @@
         <label>Program <input id="addProgram" list="programList"></label>
         <datalist id="programList"></datalist>
         <label>Session <select id="addSession"></select></label>
+        <label>Shift pattern <select id="addShiftPattern"></select></label>
         <label>Day <select id="addDay"></select></label>
         <label>Shift ID <input id="addShiftId"></label>
         <label>Room <select id="addRoom"></select></label>
@@ -180,6 +181,32 @@
         <div>
             <button id="staffSave">Save</button>
             <button id="staffCancel" class="secondary">Cancel</button>
+        </div>
+    </dialog>
+
+    <dialog id="shiftPatternDialog">
+        <h3>Add shift pattern</h3>
+        <label>Type
+            <select id="shiftPatternType">
+                <option value="fixed">Fixed (set days and times)</option>
+                <option value="container">Container (times from program blocks)</option>
+            </select>
+        </label>
+        <label>Shift code <input id="shiftPatternCode" required></label>
+        <label>Description <input id="shiftPatternDescription"></label>
+        <label>Session <select id="shiftPatternSession"></select></label>
+        <label>Start date <input id="shiftPatternStartDate" type="date"></label>
+        <label>End date <input id="shiftPatternEndDate" type="date"></label>
+
+        <div id="shiftPatternFixedFields">
+            <div id="shiftPatternDays"></div>
+            <label>Start time <input id="shiftPatternStartTime" type="time"></label>
+            <label>End time <input id="shiftPatternEndTime" type="time"></label>
+        </div>
+
+        <div>
+            <button id="shiftPatternSave">Save</button>
+            <button id="shiftPatternCancel" class="secondary">Cancel</button>
         </div>
     </dialog>
 

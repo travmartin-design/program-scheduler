@@ -59,7 +59,8 @@ export function toDbProgram(p) {
         shift_code: p.shift_code || null,
         room_id: p.room_id,
         start_time: toTime(p.start),
-        end_time: toTime(p.end)
+        end_time: toTime(p.end),
+        shift_pattern_id: p.shift_pattern_id ?? null
     };
 }
 
