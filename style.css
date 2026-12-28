@@ -251,7 +251,8 @@ dialog {
 #staffingView,
 #gridView,
 #tableView,
-#staffView {
+#staffView,
+#patternsView {
     flex: 1;
     min-height: 0;
     display: flex;
@@ -299,7 +300,8 @@ dialog {
 }
 
 #programTable,
-#staffTable {
+#staffTable,
+#shiftPatternsTable {
     flex: 1;
     min-height: 0;
     overflow: auto;
@@ -355,7 +357,7 @@ dialog {
 
 }
 
-#staffTable {
+#staffTable, #shiftPatternsTable {
     flex: 0 1 auto;
 }
 

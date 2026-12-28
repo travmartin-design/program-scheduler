@@ -34,6 +34,17 @@ const STAFF_COLUMNS = [
     { key: "active", label: "Active" }
 ];
 
+const SHIFT_PATTERN_COLUMNS = [
+    { key: "session_id", label: "Session" },
+    { key: "shift_code", label: "Code" },
+    { key: "days", label: "Days" },
+    { key: "start_date", label: "Start Date" },
+    { key: "end_date", label: "End Date" },
+    { key: "start_time", label: "Start Time" },
+    { key: "end_time", label: "End Time" },
+    { key: "description", label: "Description" }
+];
+
 const gridTab = document.querySelector("#gridTab");
 const tableTab = document.querySelector("#tableTab");
 const gridView = document.querySelector("#gridView");
@@ -397,7 +408,7 @@ async function loadShiftPatterns() {
         return;
     }
     shiftPatterns = dbShiftPatterns;
-    console.log(shiftPatterns);
+    renderShiftPatterns();
 }
 
 function moveIndicator(tabBar) {
@@ -731,6 +742,39 @@ function renderStaff() {
     }
 
     document.getElementById("staffTable").replaceChildren(table);
+}
+
+function renderShiftPatterns() {
+    const table = document.createElement("table");
+
+    const headerRow = table.insertRow();
+    for (const column of SHIFT_PATTERN_COLUMNS) {
+        const th = document.createElement("th");
+        th.textContent = column.label;
+        headerRow.appendChild(th);
+    }
+
+    for (const shiftPattern of shiftPatterns) {
+        const row = table.insertRow();
+        for (const column of SHIFT_PATTERN_COLUMNS) {
+            const td = row.insertCell();
+            switch (column.key) {
+                case "session_id":
+                    td.textContent = sessions.find(session => session.id === shiftPattern.session_id)?.name ?? "";
+                    break;
+                case "days":
+                    td.textContent = shiftPattern.days.join(", ");
+                    break;
+                case "times":
+                    td.textContent = shiftPattern.start_time.slice(0, 5) + "–" + shiftPattern.end_time.slice(0, 5);
+                    break;
+                default:
+                    td.textContent = shiftPattern[column.key] ?? "";
+            }
+        }
+    }
+
+    document.getElementById("shiftPatternsTable").replaceChildren(table);
 }
 
 // 5. LISTENERS
