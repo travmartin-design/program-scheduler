@@ -123,6 +123,8 @@ function showStaffingView(view) {
     document.getElementById("staffTab").classList.toggle("active", view === "staff");
     document.getElementById("patternsTab").classList.toggle("active", view === "patterns");
     document.getElementById("assignmentsTab").classList.toggle("active", view === "assignments");
+    document.getElementById("addStaffButton").hidden = view !== "staff";
+    document.getElementById("addShiftPatternButton").hidden = view !== "patterns";
     moveIndicator(document.getElementById("staffingTabs"));
     if (view === "patterns") loadShiftPatterns();
 }
