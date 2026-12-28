@@ -1,6 +1,17 @@
 // IMPORTS:
 
-import { formatTime12 } from "./helpers.js";
+import {
+    formatTime12,
+    valueOrNull,
+    toTime,
+    minutesFromTime,
+    fillDropDown,
+    fillDropDownById,
+    moveIndicator,
+    toAppProgram,
+    toDbProgram,
+    blockLabel
+} from "./helpers.js";
 
 // 1. SETTINGS: times are minutes since midnight
 const SUPABASE_URL = "https://mpshrdynoemqkhdwaltp.supabase.co";
@@ -77,10 +88,7 @@ let shiftPatterns = [];
 
 // 3. HELPERS
 
-function valueOrNull(inputId) {
-    const value = document.getElementById(inputId).value.trim();
-    return value === "" ? null : value;
-}
+
 
 function showTab(tab) {
     document.getElementById("programsView").hidden = tab !== "programs";
@@ -141,10 +149,6 @@ async function checkLogin() {
     else loadFromDatabase();
 }
 
-function toTime(mins) {                   // 570 -> "9:30"
-    return Math.floor(mins / 60) + ":" + String(mins % 60).padStart(2, "0");
-};
-
 function makeColumn(title) {              // a column with a header and hour lines
     const col = document.createElement("div");
     col.className = "col";
@@ -162,36 +166,8 @@ function makeColumn(title) {              // a column with a header and hour lin
     return { col, body };
 };
 
-function blockLabel(name, sId, start, end) {
-    if (name === "Changeover") return `<b>${name}</b> | ${sId ?? ""} | ${start}-${end}`;
-    return `<b>${name}</b> <br> ${sId ?? ""} <br> ${start}-${end}`;
-};
 
-function minutesFromTime(text) {
-    const parts = text.split(":");
-    return Number(parts[0]) * 60 + Number(parts[1]);
-};
 
-function fillDropDown(id, list) {
-    const dropdown = document.getElementById(id);
-    dropdown.innerHTML = "";
-    for (const item of list) {
-        const option = document.createElement("option");
-        option.textContent = item;
-        dropdown.appendChild(option);
-    }
-}
-
-function fillDropDownById(id, list) {
-    const dropdown = document.getElementById(id);
-    dropdown.innerHTML = "";
-    for (const item of list) {
-        const option = document.createElement("option");
-        option.textContent = item.name;
-        option.value = item.id;
-        dropdown.appendChild(option);
-    }
-}
 
 function colourFor(p) {
     return programParameterLookup(p).portfolios.colour;
@@ -297,22 +273,6 @@ function makeSortRow(level) {
     return row;
 }
 
-function toAppProgram(row) {
-    return { ...row, start: minutesFromTime(row.start_time), end: minutesFromTime(row.end_time) };
-}
-
-function toDbProgram(p) {
-    return {
-        program_parameter_id: p.program_parameter_id,
-        session_id: p.session_id,
-        day: p.day,
-        shift_code: p.shift_code || null,
-        room_id: p.room_id,
-        start_time: toTime(p.start),
-        end_time: toTime(p.end)
-    };
-}
-
 async function addChangeoverDirection(minutes, direction) {
     menu.style.display = "none";
     const changeoverParameter = programParameters.find(row => row.name === "Changeover");
@@ -341,7 +301,6 @@ async function addChangeoverDirection(minutes, direction) {
     renderGrid();
 
 }
-
 
 async function loadFromDatabase() {
 
@@ -411,13 +370,6 @@ async function loadShiftPatterns() {
     }
     shiftPatterns = dbShiftPatterns;
     renderShiftPatterns();
-}
-
-function moveIndicator(tabBar) {
-    const active = tabBar.querySelector("button.active");
-    const indicator = tabBar.querySelector(".tabIndicator");
-    indicator.style.left = active.offsetLeft + "px";
-    indicator.style.width = active.offsetWidth + "px";
 }
 
 function openStaffDialog(staffMember) {
