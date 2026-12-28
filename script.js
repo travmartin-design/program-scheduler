@@ -60,6 +60,7 @@ let selectedDay = DAYS[0];
 
 let staff = [];
 let editingStaffId = null;
+let shiftPatterns = [];
 
 // 3. HELPERS
 
@@ -383,6 +384,19 @@ async function loadStaff() {
     }
     staff = dbStaff;
     renderStaff();
+}
+
+async function loadShiftPatterns() {
+    const { data: dbShiftPatterns, error: errorShiftPatterns } = await db
+        .from("dim_shift_patterns")
+        .select("*")
+        .order("shift_code");
+    if (errorShiftPatterns) {
+        alert("Could not load shift patterns: " + errorShiftPatterns.message);
+        return;
+    }
+    shiftPatterns = dbShiftPatterns;
+    console.log(shiftPatterns);
 }
 
 function moveIndicator(tabBar) {
