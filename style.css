@@ -110,12 +110,12 @@ dialog {
     gap: 16px;
     flex-wrap: wrap;
     padding: 0 20px;
-    min-height: 52px;
+    min-height: 30px;
     background: var(--accent);
     color: white;
 
     & h1 {
-        font-size: 1.2rem;
+        font-size: 1rem;
         margin: 0;
     }
 
@@ -163,6 +163,7 @@ dialog {
     }
 
     & button.quiet {
+        padding: 4px 12px;
         color: white;
 
         &:hover {

@@ -59,6 +59,7 @@ let canEdit = false;
 let selectedDay = DAYS[0];
 
 let staff = [];
+let editingStaffId = null;
 
 // 3. HELPERS
 
@@ -389,6 +390,19 @@ function moveIndicator(tabBar) {
     const indicator = tabBar.querySelector(".tabIndicator");
     indicator.style.left = active.offsetLeft + "px";
     indicator.style.width = active.offsetWidth + "px";
+}
+
+function openStaffDialog(staffMember) {
+    editingStaffId = staffMember?.id ?? null;
+    document.querySelector("#staffDialog h3").textContent = staffMember ? "Edit staff" : "Add staff";
+    document.getElementById("staffFirstName").value = staffMember?.first_name ?? "";
+    document.getElementById("staffLastName").value = staffMember?.last_name ?? "";
+    document.getElementById("staffEmployeeNumber").value = staffMember?.employee_number ?? "";
+    document.getElementById("staffEmailWork").value = staffMember?.email_work ?? "";
+    document.getElementById("staffEmailPersonal").value = staffMember?.email_personal ?? "";
+    document.getElementById("staffPhone").value = staffMember?.phone ?? "";
+    document.getElementById("staffActive").checked = staffMember?.active ?? true;
+    document.getElementById("staffDialog").showModal();
 }
 
 // 4. RENDERERS
@@ -897,9 +911,7 @@ document.getElementById("staffTab").addEventListener("click", () => showStaffing
 document.getElementById("patternsTab").addEventListener("click", () => showStaffingView("patterns"));
 document.getElementById("assignmentsTab").addEventListener("click", () => showStaffingView("assignments"));
 
-document.getElementById("addStaffButton").addEventListener("click", () => {
-    document.getElementById("staffDialog").showModal();
-});
+document.getElementById("addStaffButton").addEventListener("click", () => openStaffDialog());
 
 document.getElementById("staffCancel").addEventListener("click", () => {
     document.getElementById("staffDialog").close();
