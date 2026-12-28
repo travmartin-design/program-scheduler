@@ -103,6 +103,7 @@ function showStaffingView(view) {
     document.getElementById("patternsTab").classList.toggle("active", view === "patterns");
     document.getElementById("assignmentsTab").classList.toggle("active", view === "assignments");
     moveIndicator(document.getElementById("staffingTabs"));
+    if (view === "patterns") loadShiftPatterns();
 }
 
 async function updateProgram(id, changes) {
