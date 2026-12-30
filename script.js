@@ -536,7 +536,7 @@ function renderGrid() {
                 const minutesMoved = (e.clientY - startY) / PX_PER_MIN;
                 const snapped = Math.round(minutesMoved / SLOT_MINS) * SLOT_MINS;
                 if (snapped !== 0) { block.style.background = "orange" } else { block.style.background = "#6b93e4" };
-                block.innerHTML = blockLabel(programParameterLookup(p).name, p.shift_code, toTime(p.start + snapped), toTime(p.end + snapped));
+                block.innerHTML = blockLabel(programParameterLookup(p).name, shiftCodeFor(p), toTime(p.start + snapped), toTime(p.end + snapped));
                 block.style.top = (p.start + snapped - DAY_START) * PX_PER_MIN + "px";
             });
 
