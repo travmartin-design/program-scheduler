@@ -87,6 +87,8 @@ let staff = [];
 let editingStaffId = null;
 let shiftPatterns = [];
 let editingShiftPatternId = null;
+let selectedProgramIds = new Set();
+let pendingContainerProgramIds = [];
 
 // 3. HELPERS
 
@@ -170,9 +172,6 @@ function makeColumn(title) {              // a column with a header and hour lin
     return { col, body };
 };
 
-
-
-
 function colourFor(p) {
     return programParameterLookup(p).portfolios.colour;
 }
@@ -218,6 +217,7 @@ function openAddForm(room, startTime, day, session) {
 }
 
 function showMenu(e) {
+    document.getElementById("menuCreateContainer").disabled = selectedProgramIds.size === 0;
     menu.style.left = e.clientX + "px";
     menu.style.display = "block";
     let top = e.clientY;
@@ -400,6 +400,7 @@ function openStaffDialog(staffMember) {
 }
 
 function openShiftPatternDialog(shiftPattern) {
+    pendingContainerProgramIds = [];
     editingShiftPatternId = shiftPattern?.id ?? null;
     document.querySelector("#shiftPatternDialog h3").textContent = shiftPattern ? "Edit shift pattern" : "Add shift pattern";
     document.getElementById("shiftPatternType").value = shiftPattern?.pattern_type ?? "fixed";
@@ -497,6 +498,7 @@ function renderGrid() {
             const block = document.createElement("div");
             block.style.background = colourFor(p);
             block.className = "block";
+            if (selectedProgramIds.has(p.id)) block.classList.add("selected");
             block.innerHTML = blockLabel(programParameterLookup(p).name, p.shift_code, toTime(p.start), toTime(p.end));
             block.style.top = (p.start - DAY_START) * PX_PER_MIN + "px";
             block.style.height = (p.end - p.start) * PX_PER_MIN + "px";
@@ -504,6 +506,12 @@ function renderGrid() {
 
             block.addEventListener("pointerdown", (e) => {
                 if (!canEdit) return;
+                if (e.ctrlKey || e.metaKey) {
+                    if (selectedProgramIds.has(p.id)) selectedProgramIds.delete(p.id);
+                    else selectedProgramIds.add(p.id);
+                    block.classList.toggle("selected", selectedProgramIds.has(p.id));
+                    return;
+                }
                 block.style.background = "#6b93e4";
                 startY = e.clientY;
                 block.setPointerCapture(e.pointerId);
@@ -521,6 +529,7 @@ function renderGrid() {
             });
 
             block.addEventListener("pointerup", (e) => {
+                if (startY === null) return;
                 if (!canEdit) return;
                 const minutesMoved = (e.clientY - startY) / PX_PER_MIN;
                 const snapped = Math.round(minutesMoved / SLOT_MINS) * SLOT_MINS;
@@ -865,6 +874,24 @@ document.getElementById("menuAdd").addEventListener("click", () => {
     openAddForm(menuRoom, menuTime, selectedDay, document.getElementById("gridViewSession").value);
 })
 
+document.getElementById("menuCreateContainer").addEventListener("click", () => {
+    menu.style.display = "none";
+    const selectedPrograms = programs.filter(p => selectedProgramIds.has(p.id));
+
+    const selectedDays = new Set(selectedPrograms.map(p => p.day));
+    const selectedSessionIds = new Set(selectedPrograms.map(p => p.session_id));
+    if (selectedDays.size > 1 || selectedSessionIds.size > 1) {
+        alert("A container's blocks must all be on the same day and in the same session.");
+        return;
+    }
+
+    openShiftPatternDialog();
+    pendingContainerProgramIds = [...selectedProgramIds];
+    document.getElementById("shiftPatternType").value = "container";
+    document.getElementById("shiftPatternSession").value = selectedPrograms[0].session_id;
+    showShiftPatternTypeFields();
+});
+
 document.getElementById("menuChangeoverAbove15").addEventListener("click", () => {
     addChangeoverDirection(15, "above");
 })
@@ -1028,6 +1055,21 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
         ? await db.from("dim_shift_patterns").update(shiftPatternValues).eq("id", editingShiftPatternId).select().single()
         : await db.from("dim_shift_patterns").insert(shiftPatternValues).select().single();
     if (errorSave) { alert("Could not save shift pattern: " + errorSave.message); return; }
+
+    if (pendingContainerProgramIds.length > 0) {
+        const { error: errorLink } = await db
+            .from("programs")
+            .update({ shift_pattern_id: savedShiftPattern.id })
+            .in("id", pendingContainerProgramIds);
+        if (errorLink) { alert("Pattern saved, but linking the blocks failed: " + errorLink.message); return; }
+
+        for (const p of programs) {
+            if (pendingContainerProgramIds.includes(p.id)) p.shift_pattern_id = savedShiftPattern.id;
+        }
+        pendingContainerProgramIds = [];
+        selectedProgramIds.clear();
+        renderGrid();
+    }
 
     if (patternType === "container") {
         await db.rpc("recalculate_container_pattern", { target_pattern_id: savedShiftPattern.id });

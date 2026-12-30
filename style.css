@@ -513,6 +513,12 @@ dialog {
     }
 }
 
+.block.selected {
+    outline: 3px solid var(--text);
+    outline-offset: -1px;
+    z-index: 3;
+}
+
 #dayTabs,
 #programViewSwitch,
 #staffingTabs {
