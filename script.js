@@ -78,7 +78,11 @@ let menuRoom = null;
 let menuTime = null;
 let menuSession = null;
 let selectedIds = new Set();
-let sortLevels = []; // e.g. [{column: "room", ascending: true}]
+let sortLevels = [
+    { column: "session_id", ascending: true },
+    { column: "day", ascending: true },
+    { column: "start", ascending: true }
+]; // e.g. [{column: "room", ascending: true}]
 let copySource = null;
 let canEdit = false;
 let selectedDay = DAYS[0];
@@ -258,6 +262,7 @@ function compareValues(x, y, column) {
 
 function makeSortRow(level) {
     const row = document.createElement("div");
+    row.className = "sortRow";
     const columnSelect = document.createElement("select");
     for (const column of TABLE_COLUMNS) {
         const option = document.createElement("option");
@@ -277,6 +282,8 @@ function makeSortRow(level) {
     row.appendChild(directionSelect);
     const removeButton = document.createElement("button");
     removeButton.textContent = "✕";
+    removeButton.className = "quiet";
+    removeButton.title = "Remove this level";
     removeButton.addEventListener("click", () => {
         row.remove();
     });
@@ -548,6 +555,13 @@ function renderGrid() {
                 if (snapped === 0) {
                     startY = null;
                     block.style.background = colourFor(p);
+
+                    selectedProgramIds.clear();
+                    selectedProgramIds.add(p.id);
+                    for (const selectedBlock of document.querySelectorAll(".block.selected")) {
+                        selectedBlock.classList.remove("selected");
+                    }
+                    block.classList.add("selected");
                     return;
                 }
                 p.start = p.start + snapped;

@@ -452,6 +452,23 @@ dialog {
     padding: 2px 4px
 }
 
+#sortDialog {
+    & .sortRow {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+    }
+
+    & .sortRow button.quiet {
+        color: #888;
+
+        &:hover {
+            color: #c0392b;
+        }
+    }
+}
+
 .col {
     width: 300px;
     border-left: 1px solid #ccc;
