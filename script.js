@@ -89,6 +89,7 @@ let shiftPatterns = [];
 let editingShiftPatternId = null;
 let selectedProgramIds = new Set();
 let pendingContainerProgramIds = [];
+let shiftPatternCodes = [];
 
 // 3. HELPERS
 
@@ -178,6 +179,10 @@ function colourFor(p) {
 
 function programParameterLookup(p) {
     return programParameters.find(row => row.id === p.program_parameter_id);
+}
+
+function shiftCodeFor(p) {
+    return shiftPatternCodes.find(row => row.id === p.shift_pattern_id)?.shift_code ?? p.shift_code;
 }
 
 function openEditForm(p) {
@@ -332,6 +337,12 @@ async function loadFromDatabase() {
     const { data: dbPrograms, error: errorPrograms } = await db.from("programs").select("*").order("id");
     if (errorPrograms) { alert("Loading programs failed: " + errorPrograms.message); return; }
 
+    const { data: dbShiftPatternCodes, error: errorShiftPatternCodes } = await db
+        .from("dim_shift_patterns")
+        .select("id, shift_code");
+    if (errorShiftPatternCodes) { alert("Loading shift codes failed: " + errorShiftPatternCodes.message); return; }
+    shiftPatternCodes = dbShiftPatternCodes;
+
     const dbProgramsConverted = dbPrograms.map(row => toAppProgram(row));
 
     rooms = dbRooms;
@@ -382,6 +393,7 @@ async function loadShiftPatterns() {
         return;
     }
     shiftPatterns = dbShiftPatterns;
+    shiftPatternCodes = shiftPatterns;
     renderShiftPatterns();
     fillShiftPatternDropDown();
 }
@@ -499,7 +511,7 @@ function renderGrid() {
             block.style.background = colourFor(p);
             block.className = "block";
             if (selectedProgramIds.has(p.id)) block.classList.add("selected");
-            block.innerHTML = blockLabel(programParameterLookup(p).name, p.shift_code, toTime(p.start), toTime(p.end));
+            block.innerHTML = blockLabel(programParameterLookup(p).name, shiftCodeFor(p), toTime(p.start), toTime(p.end));
             block.style.top = (p.start - DAY_START) * PX_PER_MIN + "px";
             block.style.height = (p.end - p.start) * PX_PER_MIN + "px";
             let startY = null;
