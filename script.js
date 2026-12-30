@@ -933,8 +933,18 @@ document.addEventListener("contextmenu", () => {
 })
 
 document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") menu.style.display = "none";
-})
+    if (e.key !== "Escape") return;
+
+    if (menu.style.display === "block") {
+        menu.style.display = "none";
+        return;
+    }
+
+    if (document.querySelector("dialog[open]")) return;
+    if (selectedProgramIds.size === 0) return;
+    selectedProgramIds.clear();
+    renderGrid();
+});
 
 document.getElementById("openSort").addEventListener("click", () => {
     renderSortRows();
@@ -1078,6 +1088,8 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
     document.getElementById("shiftPatternDialog").close();
     loadShiftPatterns();
 });
+
+
 
 document.getElementById("programsTab").addEventListener("click", () => showTab("programs"));
 document.getElementById("staffingTab").addEventListener("click", () => showTab("staffing"));
