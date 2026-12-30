@@ -122,6 +122,7 @@ function showProgramView(view) {
         document.getElementById("tableView").hidden = view !== "table";
         document.getElementById("dayTabs").hidden = view !== "grid";
         document.getElementById("openSort").hidden = view !== "table";
+        document.getElementById("refreshPrograms").hidden = view !== "table";
     }, 250);
 }
 
@@ -388,6 +389,14 @@ async function loadStaff() {
     }
     staff = dbStaff;
     renderStaff();
+}
+
+async function reloadPrograms() {
+    const { data: dbPrograms, error: errorPrograms } = await db.from("programs").select("*").order("id");
+    if (errorPrograms) { alert("Refreshing programs failed: " + errorPrograms.message); return; }
+    programs = dbPrograms.map(row => toAppProgram(row));
+    renderTable();
+    renderGrid();
 }
 
 async function loadShiftPatterns() {
@@ -1115,8 +1124,7 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
     loadShiftPatterns();
 });
 
-
-
+document.getElementById("refreshPrograms").addEventListener("click", reloadPrograms);
 document.getElementById("programsTab").addEventListener("click", () => showTab("programs"));
 document.getElementById("staffingTab").addEventListener("click", () => showTab("staffing"));
 document.getElementById("gridViewButton").addEventListener("click", () => showProgramView("grid"));
