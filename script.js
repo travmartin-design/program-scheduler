@@ -534,6 +534,7 @@ function renderGrid() {
 
             block.addEventListener("pointerdown", (e) => {
                 if (!canEdit) return;
+                if (e.button !== 0) return;
                 if (e.ctrlKey || e.metaKey) {
                     if (selectedProgramIds.has(p.id)) selectedProgramIds.delete(p.id);
                     else selectedProgramIds.add(p.id);
