@@ -50,6 +50,7 @@ const STAFF_COLUMNS = [
 
 const SHIFT_PATTERN_COLUMNS = [
     { key: "session_id", label: "Session" },
+    { key: "portfolio_id", label: "Portfolio" },
     { key: "shift_code", label: "Code" },
     { key: "days", label: "Days" },
     { key: "start_date", label: "Start Date" },
@@ -833,6 +834,9 @@ function renderShiftPatterns() {
             switch (column.key) {
                 case "session_id":
                     td.textContent = sessions.find(session => session.id === shiftPattern.session_id)?.name ?? "";
+                    break;
+                case "portfolio_id":
+                    td.textContent = portfolios.find(portfolio => portfolio.id === shiftPattern.portfolio_id)?.name ?? "";
                     break;
                 case "days":
                     td.textContent = shiftPattern.days?.join(", ") ?? "";
