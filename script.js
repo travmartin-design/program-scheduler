@@ -482,6 +482,7 @@ function openStaffDialog(staffMember) {
 function openShiftPatternDialog(shiftPattern) {
     pendingContainerProgramIds = [];
     editingShiftPatternId = shiftPattern?.id ?? null;
+    document.getElementById("shiftPatternSaveStatus").textContent = "";
     document.querySelector("#shiftPatternDialog h3").textContent = shiftPattern ? "Edit shift pattern" : "Add shift pattern";
     document.getElementById("shiftPatternType").value = shiftPattern?.pattern_type ?? "fixed";
     document.getElementById("shiftPatternCode").value = shiftPattern?.shift_code ?? "";
@@ -1166,6 +1167,8 @@ document.getElementById("staffCancel").addEventListener("click", () => {
 });
 
 document.getElementById("shiftPatternSave").addEventListener("click", async () => {
+    const saveStatus = document.getElementById("shiftPatternSaveStatus");
+    saveStatus.textContent = "Saving changes…";
     const patternType = document.getElementById("shiftPatternType").value;
     const sessionValue = document.getElementById("shiftPatternSession").value;
 
@@ -1184,25 +1187,39 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
         shiftPatternValues.end_time = valueOrNull("shiftPatternEndTime");
     }
 
-    if (!shiftPatternValues.shift_code) { alert("Shift code is required."); return; }
+    if (!shiftPatternValues.shift_code) { alert("Shift code is required.");
+        saveStatus.textContent = "";
+        return;
+    }
     if (!shiftPatternValues.session_id && (!shiftPatternValues.start_date || !shiftPatternValues.end_date)) {
-        alert("Pick a session, or enter both dates."); return;
+        alert("Pick a session, or enter both dates.");
+        saveStatus.textContent = "";
+        return;
     }
     if (patternType === "fixed" && (shiftPatternValues.days.length === 0 || !shiftPatternValues.start_time || !shiftPatternValues.end_time)) {
-        alert("A fixed pattern needs at least one day and both times."); return;
+        alert("A fixed pattern needs at least one day and both times.");
+        saveStatus.textContent = "";
+        return;
     }
 
     const { data: savedShiftPattern, error: errorSave } = editingShiftPatternId
         ? await db.from("dim_shift_patterns").update(shiftPatternValues).eq("id", editingShiftPatternId).select().single()
         : await db.from("dim_shift_patterns").insert(shiftPatternValues).select().single();
-    if (errorSave) { alert("Could not save shift pattern: " + errorSave.message); return; }
+    if (errorSave) { alert("Could not save shift pattern: " + errorSave.message);
+        saveStatus.textContent = "";
+        return;
+    }
 
     if (pendingContainerProgramIds.length > 0) {
         const { error: errorLink } = await db
             .from("programs")
             .update({ shift_pattern_id: savedShiftPattern.id })
             .in("id", pendingContainerProgramIds);
-        if (errorLink) { alert("Pattern saved, but linking the blocks failed: " + errorLink.message); return; }
+        if (errorLink) {
+            alert("Pattern saved, but linking the blocks failed: " + errorLink.message);
+            saveStatus.textContent = "";
+            return;
+        }
 
         for (const p of programs) {
             if (pendingContainerProgramIds.includes(p.id)) p.shift_pattern_id = savedShiftPattern.id;
@@ -1216,8 +1233,13 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
         await db.rpc("recalculate_container_pattern", { target_pattern_id: savedShiftPattern.id });
     }
 
-    document.getElementById("shiftPatternDialog").close();
     loadShiftPatterns();
+
+    editingShiftPatternId = savedShiftPattern.id;
+    document.querySelector("#shiftPatternDialog h3").textContent = "Edit shift pattern";
+    document.getElementById("shiftPatternPositionsSection").hidden = false;
+    loadPatternPositions(savedShiftPattern.id);
+    saveStatus.textContent = "Saved.";
 });
 
 document.getElementById("addPositionButton").addEventListener("click", () => {
@@ -1236,6 +1258,8 @@ document.getElementById("assignmentsTab").addEventListener("click", () => showSt
 document.getElementById("addShiftPatternButton").addEventListener("click", () => openShiftPatternDialog());
 document.getElementById("shiftPatternCancel").addEventListener("click", () => document.getElementById("shiftPatternDialog").close());
 document.getElementById("shiftPatternType").addEventListener("change", showShiftPatternTypeFields);
+
+document.getElementById("shiftPatternClose").addEventListener("click", () => { document.getElementById("shiftPatternDialog").close(); });
 
 showTab("programs");
 

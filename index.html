@@ -200,7 +200,10 @@
     </dialog>
 
     <dialog id="shiftPatternDialog">
-        <h3>Add shift pattern</h3>
+        <div class="dialogHeader">
+            <h3>Add shift pattern</h3>
+            <button type="button" id="shiftPatternClose" class="quiet" title="Close" aria-label="Close">✕</button>
+        </div>
         <div class="dialogColumns">
             <div class="patternDetails">
                 <label>Type
@@ -235,10 +238,13 @@
             </div>
         </div>
 
+
         <div class="dialogButtons">
+            <p id="shiftPatternSaveStatus"></p>
             <button id="shiftPatternCancel" class="secondary">Cancel</button>
             <button id="shiftPatternSave">Save</button>
         </div>
+
     </dialog>
 
 </body>

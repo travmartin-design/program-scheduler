@@ -698,4 +698,20 @@ dialog {
             color: #c0392b;
         }
     }
+
+    & .dialogHeader {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        & h3 {
+            margin: 0;
+        }
+    }
+
+    & #shiftPatternSaveStatus {
+        margin: 0 auto 0 0;
+        color: #777;
+        font-size: 0.9em;
+    }
 }
