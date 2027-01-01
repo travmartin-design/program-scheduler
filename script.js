@@ -624,7 +624,8 @@ function renderTable() {
 
     table.appendChild(headerRow);
 
-    const displayPrograms = [...programs];
+    const selectedSessionId = Number(document.getElementById("gridViewSession").value);
+    const displayPrograms = programs.filter(p => p.session_id === selectedSessionId);
     displayPrograms.sort(compareByLevels);
 
     for (const p of displayPrograms) {
@@ -903,6 +904,7 @@ document.getElementById("saveAdd").addEventListener("click", async () => {
 
 document.getElementById("gridViewSession").addEventListener("change", () => {
     renderGrid();
+    renderTable();
 });
 
 document.getElementById("menuAdd").addEventListener("click", () => {
