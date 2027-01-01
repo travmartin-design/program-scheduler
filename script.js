@@ -141,6 +141,7 @@ function showStaffingView(view) {
     document.getElementById("assignmentsTab").classList.toggle("active", view === "assignments");
     document.getElementById("addStaffButton").hidden = view !== "staff";
     document.getElementById("addShiftPatternButton").hidden = view !== "patterns";
+    document.getElementById("patternsSessionLabel").hidden = view !== "patterns";
     moveIndicator(document.getElementById("staffingTabs"));
     if (view === "patterns") loadShiftPatterns();
 }
@@ -375,6 +376,12 @@ async function loadFromDatabase() {
     fillDropDownById("addSession", sessions);
     fillDropDown("programList", programParameters.map(row => row.name).sort());
     fillDropDownById("shiftPatternSession", sessions);
+
+    const patternsSession = document.getElementById("patternsSession");
+    patternsSession.innerHTML = "";
+    patternsSession.add(new Option("All sessions", ""));
+    for (const session of sessions) patternsSession.add(new Option(session.name, session.id));
+    patternsSession.value = document.getElementById("gridViewSession").value;
 
     const shiftPatternPortfolio = document.getElementById("shiftPatternPortfolio");
     shiftPatternPortfolio.innerHTML = "";
@@ -827,7 +834,12 @@ function renderShiftPatterns() {
         headerRow.appendChild(th);
     }
 
-    for (const shiftPattern of shiftPatterns) {
+    const selectedSessionValue = document.getElementById("patternsSession").value;
+    const displayShiftPatterns = selectedSessionValue === ""
+        ? shiftPatterns
+        : shiftPatterns.filter(shiftPattern => shiftPattern.session_id === Number(selectedSessionValue));
+
+    for (const shiftPattern of displayShiftPatterns) {
         const row = table.insertRow();
         for (const column of SHIFT_PATTERN_COLUMNS) {
             const td = row.insertCell();
@@ -1281,6 +1293,7 @@ document.getElementById("assignmentsTab").addEventListener("click", () => showSt
 document.getElementById("addShiftPatternButton").addEventListener("click", () => openShiftPatternDialog());
 document.getElementById("shiftPatternCancel").addEventListener("click", () => document.getElementById("shiftPatternDialog").close());
 document.getElementById("shiftPatternType").addEventListener("change", showShiftPatternTypeFields);
+document.getElementById("patternsSession").addEventListener("change", renderShiftPatterns);
 
 document.getElementById("shiftPatternClose").addEventListener("click", () => { document.getElementById("shiftPatternDialog").close(); });
 
