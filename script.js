@@ -36,7 +36,7 @@ const TABLE_COLUMNS = [
     { key: "room_id", label: "Room" },
     { key: "start", label: "Start" },
     { key: "end", label: "End" }
-    
+
 ];
 
 const STAFF_COLUMNS = [
@@ -96,6 +96,9 @@ let selectedProgramIds = new Set();
 let pendingContainerProgramIds = [];
 let shiftPatternCodes = [];
 
+let jobCodes = [];
+let patternPositions = [];
+
 // 3. HELPERS
 
 
@@ -119,10 +122,10 @@ function showProgramView(view) {
     moveIndicator(document.getElementById("programViewSwitch"));
 
 
-        document.getElementById("gridView").hidden = view !== "grid";
-        document.getElementById("tableView").hidden = view !== "table";
-        document.getElementById("dayTabs").hidden = view !== "grid";
-        document.getElementById("tableTools").hidden = view !== "table";
+    document.getElementById("gridView").hidden = view !== "grid";
+    document.getElementById("tableView").hidden = view !== "table";
+    document.getElementById("dayTabs").hidden = view !== "grid";
+    document.getElementById("tableTools").hidden = view !== "table";
 
 }
 
@@ -363,7 +366,10 @@ async function loadFromDatabase() {
     fillDropDown("programList", programParameters.map(row => row.name).sort());
     fillDropDownById("shiftPatternSession", sessions);
 
-    if (canEdit) await loadShiftPatterns();
+    if (canEdit) {
+        await loadShiftPatterns();
+        await loadJobCodes();
+    }
 
     document.getElementById("shiftPatternSession").prepend(new Option("(no session)", ""));
     renderShiftPatternDays();
@@ -413,6 +419,28 @@ async function loadShiftPatterns() {
     renderShiftPatterns();
     fillShiftPatternDropDown();
 }
+
+async function loadJobCodes() {
+    const { data, error } = await db.from("ref_job_codes").select("*").order("title");
+    if (error) {
+        alert("Could not load job codes: " + error.message);
+        return;
+    }
+    jobCodes = data;
+    
+}
+
+async function loadPatternPositions(shiftPatternId) {
+    const { data, error } = await db.from("dim_pattern_positions").select("*").eq("shift_pattern_id", shiftPatternId).order("id");
+    if (error) {
+        alert("Could not load positions: " + error.message);
+        return;
+    }
+    patternPositions = data;
+    console.log(patternPositions);
+}
+
+
 
 function openStaffDialog(staffMember) {
     editingStaffId = staffMember?.id ?? null;
