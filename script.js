@@ -449,7 +449,22 @@ async function addPatternPosition(positionValues) {
     await loadPatternPositions(editingShiftPatternId);
 }
 
+async function updatePatternPosition(positionId, changedValues) {
+    const { error } = await db.from("dim_pattern_positions").update(changedValues).eq("id", positionId);
+    if (error) {
+        alert("Could not save position: " + error.message);
+        await loadPatternPositions(editingShiftPatternId);
+    }
+}
 
+async function removePatternPosition(positionId) {
+    const { error } = await db.from("dim_pattern_positions").delete().eq("id", positionId);
+    if (error) {
+        alert("Could not remove position: " + error.message);
+        return;
+    }
+    await loadPatternPositions(editingShiftPatternId);
+}
 
 function openStaffDialog(staffMember) {
     editingStaffId = staffMember?.id ?? null;
@@ -897,6 +912,25 @@ function renderPatternPositions() {
         removeButton.textContent = "✕";
         removeButton.title = "Remove position";
         removeButton.className = "quiet removePosition";
+
+        jobCodeSelect.addEventListener("change", () => {
+            updatePatternPosition(position.id, { job_code_id: Number(jobCodeSelect.value) });
+        });
+
+        const savePositionTimes = () => {
+            const startTime = startTimeInput.value || null;
+            const endTime = endTimeInput.value || null;
+            if ((startTime === null) !== (endTime === null)) return;
+            updatePatternPosition(position.id, { start_time: startTime, end_time: endTime });
+        };
+        startTimeInput.addEventListener("change", savePositionTimes);
+        endTimeInput.addEventListener("change", savePositionTimes);
+
+        notesInput.addEventListener("change", () => {
+            updatePatternPosition(position.id, { notes: notesInput.value.trim() || null });
+        });
+
+        removeButton.addEventListener("click", () => removePatternPosition(position.id));
 
         row.append(jobCodeSelect, startTimeInput, endTimeInput, notesInput, duplicateButton, removeButton);
         positionsBox.appendChild(row);
