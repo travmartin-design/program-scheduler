@@ -36,6 +36,7 @@ const TABLE_COLUMNS = [
     { key: "room_id", label: "Room" },
     { key: "start", label: "Start" },
     { key: "end", label: "End" }
+    
 ];
 
 const STAFF_COLUMNS = [
@@ -622,6 +623,14 @@ function renderTable() {
         headerRow.appendChild(th);
     }
 
+
+
+    if (canEdit) {
+        const editHeader = document.createElement("th");
+        editHeader.textContent = "Actions";
+        headerRow.appendChild(editHeader);
+    }
+
     table.appendChild(headerRow);
 
     const selectedSessionId = Number(document.getElementById("gridViewSession").value);
@@ -634,92 +643,41 @@ function renderTable() {
             const header = column.key;
             const td = document.createElement("td");
             switch (header) {
-                case "day": {
-                    const inputDay = document.createElement("select");
-                    for (const d of DAYS) {
-                        const option = document.createElement("option");
-                        option.textContent = d;
-                        inputDay.appendChild(option);
-                    }
-
-                    td.appendChild(inputDay);
-                    inputDay.value = p[header];
+                case "shift_code":
+                    td.textContent = shiftCodeFor(p) ?? "";
                     break;
-                }
-                case "shift_code": {
-                    const inputShiftCode = document.createElement("input");
-                    inputShiftCode.value = p[header];
-                    td.appendChild(inputShiftCode);
+                case "room_id":
+                    td.textContent = rooms.find(room => room.id === p.room_id)?.name ?? "";
                     break;
-                }
-                case "room_id": {
-                    const inputRoom = document.createElement("select");
-                    for (const room of rooms) {
-                        const option = document.createElement("option");
-                        option.value = room.id;
-                        option.textContent = room.name;
-                        inputRoom.appendChild(option);
-                    }
-                    td.appendChild(inputRoom);
-                    inputRoom.value = p[header];
+                case "session_id":
+                    td.textContent = sessions.find(session => session.id === p.session_id)?.name ?? "";
                     break;
-                }
-                case "session_id": {
-                    const inputSession = document.createElement("select");
-                    for (const session of sessions) {
-                        const option = document.createElement("option");
-                        option.value = session.id;
-                        option.textContent = session.name;
-                        inputSession.appendChild(option);
-                    }
-                    td.appendChild(inputSession);
-                    inputSession.value = p[header];
+                case "program_parameter_id":
+                    td.textContent = programParameterLookup(p)?.name ?? "";
                     break;
-                }
-                case "program_parameter_id": {
-                    const inputProgram = document.createElement("select");
-                    for (const programParameter of [...programParameters].sort((a, b) => a.name.localeCompare(b.name))) {
-                        const option = document.createElement("option");
-                        option.value = programParameter.id;
-                        option.textContent = programParameter.name;
-                        inputProgram.appendChild(option);
-                    }
-                    td.appendChild(inputProgram);
-                    inputProgram.value = p[header];
-
-                    break;
-                }
                 case "start":
-                case "end": {
-                    const inputTime = document.createElement("input");
-                    inputTime.type = "time";
-                    inputTime.value = toTime(p[header]).padStart(5, "0");
-                    td.appendChild(inputTime);
+                case "end":
+                    td.textContent = formatTime12(toTime(p[header]));
                     break;
-                }
-
                 default:
-                    td.textContent = p[header];
+                    td.textContent = p[header] ?? "";
             }
 
-            const control = td.querySelector("input, select");
-            if (control) control.disabled = !canEdit;
-
-            if (control) control.addEventListener("change", () => {
-                if (header === "start" || header === "end") {
-                    p[header] = minutesFromTime(control.value);
-                    updateProgram(p.id, { [header + "_time"]: control.value });
-                } else if (header.endsWith("_id")) {
-                    p[header] = Number(control.value);
-                    updateProgram(p.id, { [header]: p[header] });
-                } else {
-                    p[header] = control.value;
-                    updateProgram(p.id, { [header]: control.value });
-                }
-                renderGrid();
-            });
-
             row.appendChild(td);
+        }
+
+        if (canEdit) {
+            const editCell = document.createElement("td");
+            const editButton = document.createElement("button");
+            editButton.className = "quiet rowButton";
+            editButton.title = "Edit program";
+            editButton.setAttribute("aria-label", "Edit program");
+            editButton.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>`;
+            editButton.addEventListener("click", () => openEditForm(p));
+            editCell.appendChild(editButton);
+            row.appendChild(editCell);
         }
         table.appendChild(row);
     }
@@ -900,6 +858,7 @@ document.getElementById("saveAdd").addEventListener("click", async () => {
     editingId = null;
     document.getElementById("addProgramDialog").close();
     renderGrid();
+    renderTable();
 });
 
 document.getElementById("gridViewSession").addEventListener("change", () => {
