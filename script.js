@@ -427,7 +427,7 @@ async function loadJobCodes() {
         return;
     }
     jobCodes = data;
-    
+
 }
 
 async function loadPatternPositions(shiftPatternId) {
@@ -437,7 +437,16 @@ async function loadPatternPositions(shiftPatternId) {
         return;
     }
     patternPositions = data;
-    console.log(patternPositions);
+    renderPatternPositions();
+}
+
+async function addPatternPosition(positionValues) {
+    const { error } = await db.from("dim_pattern_positions").insert({ ...positionValues, shift_pattern_id: editingShiftPatternId });
+    if (error) {
+        alert("Could not add position: " + error.message);
+        return;
+    }
+    await loadPatternPositions(editingShiftPatternId);
 }
 
 
@@ -471,6 +480,8 @@ function openShiftPatternDialog(shiftPattern) {
         checkbox.checked = shiftPattern?.days?.includes(checkbox.value) ?? false;
     }
     showShiftPatternTypeFields();
+    document.getElementById("shiftPatternPositionsSection").hidden = !shiftPattern;
+    if (shiftPattern) loadPatternPositions(shiftPattern.id);
     document.getElementById("shiftPatternDialog").showModal();
 }
 
@@ -830,6 +841,68 @@ function renderShiftPatternDays() {
     }
 }
 
+function renderPatternPositions() {
+    const positionsBox = document.getElementById("shiftPatternPositions");
+    positionsBox.innerHTML = "";
+
+    if (patternPositions.length > 0) {
+        const headerRow = document.createElement("div");
+        headerRow.className = "positionRow positionHeader";
+        for (const heading of ["Job code", "Start", "End", "Notes", "", ""]) {
+            const headingCell = document.createElement("span");
+            headingCell.textContent = heading;
+            headerRow.appendChild(headingCell);
+        }
+        positionsBox.appendChild(headerRow);
+    }
+
+    for (const position of patternPositions) {
+        const row = document.createElement("div");
+        row.className = "positionRow";
+
+        const jobCodeSelect = document.createElement("select");
+        for (const jobCode of jobCodes) jobCodeSelect.add(new Option(jobCode.title, jobCode.id));
+        jobCodeSelect.value = position.job_code_id;
+
+        const startTimeInput = document.createElement("input");
+        startTimeInput.type = "time";
+        startTimeInput.value = position.start_time?.slice(0, 5) ?? "";
+
+        const endTimeInput = document.createElement("input");
+        endTimeInput.type = "time";
+        endTimeInput.value = position.end_time?.slice(0, 5) ?? "";
+
+        const notesInput = document.createElement("input");
+        notesInput.placeholder = "Notes";
+        notesInput.value = position.notes ?? "";
+
+        const duplicateButton = document.createElement("button");
+        duplicateButton.type = "button";
+        duplicateButton.className = "quiet";
+        duplicateButton.title = "Duplicate position";
+        duplicateButton.setAttribute("aria-label", "Duplicate position");
+        duplicateButton.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>`;
+        duplicateButton.addEventListener("click", () => addPatternPosition({
+            job_code_id: position.job_code_id,
+            start_time: position.start_time,
+            end_time: position.end_time,
+            notes: position.notes
+        }));
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "quiet";
+        removeButton.textContent = "✕";
+        removeButton.title = "Remove position";
+        removeButton.className = "quiet removePosition";
+
+        row.append(jobCodeSelect, startTimeInput, endTimeInput, notesInput, duplicateButton, removeButton);
+        positionsBox.appendChild(row);
+    }
+}
+
 // 5. LISTENERS
 
 logoutButton.addEventListener("click", async () => {
@@ -1111,6 +1184,10 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
 
     document.getElementById("shiftPatternDialog").close();
     loadShiftPatterns();
+});
+
+document.getElementById("addPositionButton").addEventListener("click", () => {
+    addPatternPosition({ job_code_id: jobCodes[0]?.id });
 });
 
 document.getElementById("refreshPrograms").addEventListener("click", reloadPrograms);

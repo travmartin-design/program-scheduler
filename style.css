@@ -671,4 +671,31 @@ dialog {
         padding-top: 12px;
         border-top: 1px solid #eee;
     }
+
+    & .positionRow {
+        display: grid;
+        grid-template-columns: 1.4fr 92px 92px 1fr 24px 24px;
+        gap: 6px;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    & .positionHeader {
+        font-size: 0.8em;
+        color: #777;
+    }
+
+    & .positionRow button.quiet {
+        background: none;
+        color: #888;
+        padding: 0;
+
+        &:hover {
+            color: var(--accent);
+        }
+
+        &.removePosition:hover {
+            color: #c0392b;
+        }
+    }
 }
