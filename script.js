@@ -118,13 +118,12 @@ function showProgramView(view) {
     document.getElementById("tableViewButton").classList.toggle("active", view === "table");
     moveIndicator(document.getElementById("programViewSwitch"));
 
-    setTimeout(() => {
+
         document.getElementById("gridView").hidden = view !== "grid";
         document.getElementById("tableView").hidden = view !== "table";
         document.getElementById("dayTabs").hidden = view !== "grid";
-        document.getElementById("openSort").hidden = view !== "table";
-        document.getElementById("refreshPrograms").hidden = view !== "table";
-    }, 250);
+        document.getElementById("tableTools").hidden = view !== "table";
+
 }
 
 function showStaffingView(view) {

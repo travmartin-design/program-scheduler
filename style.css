@@ -5,6 +5,7 @@
     --border: #d0d4dc;
     --text: #1f2430;
     --headerBg: #f0eded;
+    --controlHeight: 32px;
 }
 
 [hidden] {
@@ -195,9 +196,31 @@ dialog {
     }
 
     & .tabs {
-        align-self: stretch;
+        height: var(--controlHeight);
+        box-sizing: border-box;
+        align-self: center;
+        margin: 0;
         border-bottom: none;
-        margin-bottom: 0;
+
+        & button {
+            padding-top: 0;
+            padding-bottom: 0;
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    & :is(select, button):not(.tabs button) {
+        height: var(--controlHeight);
+        box-sizing: border-box;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    & button:not(.tabs button) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 }
 
@@ -363,7 +386,8 @@ dialog {
 
 }
 
-#staffTable, #shiftPatternsTable {
+#staffTable,
+#shiftPatternsTable {
     flex: 0 1 auto;
 }
 
@@ -467,6 +491,12 @@ dialog {
             color: #c0392b;
         }
     }
+}
+
+#tableTools {
+    display: flex;
+    gap: 6px;
+    align-items: center;
 }
 
 .col {
