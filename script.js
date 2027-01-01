@@ -71,6 +71,7 @@ const logoutButton = document.querySelector('#logoutButton');
 let sessions = [];
 let programs = [];
 let programParameters = [];
+let portfolios = [];
 
 let currentDay = "Mon";
 let menuProgram = null;
@@ -98,6 +99,7 @@ let shiftPatternCodes = [];
 
 let jobCodes = [];
 let patternPositions = [];
+
 
 // 3. HELPERS
 
@@ -342,6 +344,13 @@ async function loadFromDatabase() {
     const { data: dbSessions, error: errorSessions } = await db.from("sessions").select("*").order("start_date");
     if (errorSessions) { alert("Loading sessions failed: " + errorSessions.message); return; }
 
+    const { data: portfoliosData, error: errorPortfolios } = await db.from("portfolios").select("*").order("name");
+    if (errorPortfolios) {
+        alert("Could not load portfolios: " + errorPortfolios.message);
+        return;
+    }
+    portfolios = portfoliosData;
+
     const { data: dbProgramParameters, error: errorProgramParameters } = await db.from("program_parameters").select("*, portfolios(name, code, colour)");
     if (errorProgramParameters) { alert("Loading program parameters failed: " + errorProgramParameters.message); return; }
 
@@ -365,6 +374,11 @@ async function loadFromDatabase() {
     fillDropDownById("addSession", sessions);
     fillDropDown("programList", programParameters.map(row => row.name).sort());
     fillDropDownById("shiftPatternSession", sessions);
+
+    const shiftPatternPortfolio = document.getElementById("shiftPatternPortfolio");
+    shiftPatternPortfolio.innerHTML = "";
+    shiftPatternPortfolio.add(new Option("(no portfolio)", ""));
+    for (const portfolio of portfolios) shiftPatternPortfolio.add(new Option(portfolio.name, portfolio.id));
 
     if (canEdit) {
         await loadShiftPatterns();
@@ -488,6 +502,7 @@ function openShiftPatternDialog(shiftPattern) {
     document.getElementById("shiftPatternCode").value = shiftPattern?.shift_code ?? "";
     document.getElementById("shiftPatternDescription").value = shiftPattern?.description ?? "";
     document.getElementById("shiftPatternSession").value = shiftPattern?.session_id ?? "";
+    document.getElementById("shiftPatternPortfolio").value = shiftPattern?.portfolio_id ?? "";
     document.getElementById("shiftPatternStartDate").value = shiftPattern?.start_date ?? "";
     document.getElementById("shiftPatternEndDate").value = shiftPattern?.end_date ?? "";
     document.getElementById("shiftPatternStartTime").value = shiftPattern?.start_time?.slice(0, 5) ?? "";
@@ -1171,12 +1186,14 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
     saveStatus.textContent = "Saving changes…";
     const patternType = document.getElementById("shiftPatternType").value;
     const sessionValue = document.getElementById("shiftPatternSession").value;
+    const portfolioValue = document.getElementById("shiftPatternPortfolio").value;
 
     const shiftPatternValues = {
         pattern_type: patternType,
         shift_code: valueOrNull("shiftPatternCode"),
         description: valueOrNull("shiftPatternDescription"),
         session_id: sessionValue === "" ? null : Number(sessionValue),
+        portfolio_id: portfolioValue === "" ? null : Number(portfolioValue),
         start_date: valueOrNull("shiftPatternStartDate"),
         end_date: valueOrNull("shiftPatternEndDate")
     };
@@ -1187,7 +1204,8 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
         shiftPatternValues.end_time = valueOrNull("shiftPatternEndTime");
     }
 
-    if (!shiftPatternValues.shift_code) { alert("Shift code is required.");
+    if (!shiftPatternValues.shift_code) {
+        alert("Shift code is required.");
         saveStatus.textContent = "";
         return;
     }
@@ -1205,7 +1223,8 @@ document.getElementById("shiftPatternSave").addEventListener("click", async () =
     const { data: savedShiftPattern, error: errorSave } = editingShiftPatternId
         ? await db.from("dim_shift_patterns").update(shiftPatternValues).eq("id", editingShiftPatternId).select().single()
         : await db.from("dim_shift_patterns").insert(shiftPatternValues).select().single();
-    if (errorSave) { alert("Could not save shift pattern: " + errorSave.message);
+    if (errorSave) {
+        alert("Could not save shift pattern: " + errorSave.message);
         saveStatus.textContent = "";
         return;
     }
